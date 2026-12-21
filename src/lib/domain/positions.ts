@@ -19,14 +19,28 @@ interface Cost {
   total: Decimal;
 }
 
-// Custo médio da posição, sem finalidade fiscal. Na mesma data preservamos
-// a ordem de entrada, processando as duas pernas de uma transferência juntas.
+function dailyOrder(type: Transaction["tipo"]): number {
+  switch (type) {
+    case "compra": return 1;
+    case "transferencia": return 2;
+    case "venda": return 3;
+    default: return 0;
+  }
+}
+
+// Custo médio diário, sem finalidade fiscal. Em cada data processamos compras,
+// transferências e vendas, nessa ordem, com desempate por id crescente.
+// Cada par é processado junto pelo menor id. Eventos e ajustes anulam o custo.
 export function averageCost(
   transactions: Transaction[], accountId: string, assetId: string, refDate: IsoDate,
 ): DecimalString | null {
   const history = transactions
     .filter((t) => t.data <= refDate && t.assetId === assetId)
-    .sort((a, b) => a.data.localeCompare(b.data));
+    .sort((a, b) =>
+      a.data.localeCompare(b.data) ||
+      dailyOrder(a.tipo) - dailyOrder(b.tipo) ||
+      a.id.localeCompare(b.id),
+    );
   const pairs = new Map<string, Transaction[]>();
   for (const t of history) {
     if (t.tipo === "transferencia" && t.transferRef) {
@@ -102,8 +116,15 @@ export function latestSnapshot(
 ): Snapshot | null {
   let latest: Snapshot | null = null;
   for (const s of snapshots) {
-    if (s.data <= refDate && s.accountId === accountId && s.assetId === assetId &&
-        (!latest || s.data > latest.data)) latest = s;
+    if (s.data > refDate || s.accountId !== accountId || s.assetId !== assetId) continue;
+    if (!latest || s.data > latest.data) {
+      latest = s;
+    } else if (s.data === latest.data && (
+      s.connectorId < latest.connectorId ||
+      (s.connectorId === latest.connectorId && s.id < latest.id)
+    )) {
+      latest = s;
+    }
   }
   return latest;
 }

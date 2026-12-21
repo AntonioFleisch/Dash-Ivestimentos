@@ -8,5 +8,8 @@ export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
 export function createDb(databaseUrl: string): Db {
   // Node 22 fornece o WebSocket usado nas transações interativas.
   const pool = new Pool({ connectionString: databaseUrl, idleTimeoutMillis: 5000 });
+  pool.on("error", () => {
+    console.error("Erro em conexão ociosa do banco.");
+  });
   return drizzle({ client: pool, schema });
 }
