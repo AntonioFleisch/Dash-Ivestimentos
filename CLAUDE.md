@@ -16,6 +16,7 @@ Pode editar livremente: docs/tasks/*, docs/decisions.md, docs/backlog.md, docs/a
 - Verifique: arquivos fora da lista; number em dinheiro (parseFloat, Number(), JSON); segredos ou dados reais no diff; idempotência; contradição com docs/decisions.md; Server Action ou rota sem requireSession; migration editada em vez de nova.
 - Rode `pnpm lint; pnpm typecheck; pnpm test` na branch do PR (`gh pr checkout NNN`).
 - Responda: aprovado / ajustes necessários (lista objetiva com arquivo:linha) / bloqueado (motivo).
+- Quando uma spec estiver pronta para ser aplicada, termine a mensagem com a frase: "tudo pronto para o codex"
 
 ## Skills úteis
 | Quando | Skill |
