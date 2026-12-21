@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.vercel/
+.env*
+!.env.example
+*.xlsx
+*.xls
+*.csv
+*.pdf
+!tests/fixtures/**
