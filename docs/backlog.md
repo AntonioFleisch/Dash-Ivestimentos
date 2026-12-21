@@ -22,3 +22,5 @@
 
 ## Segurança
 - Rate limiting persistente de login; backup e recuperação do banco; auditoria de alterações; revisão periódica de segredos.
+- Revogação de sessões: hoje só trocando SESSION_SECRET, o que derruba todas. Avaliar revogação individual (ex.: versão de sessão guardada no servidor) se o risco justificar.
+- Cabeçalhos HTTP de segurança: bloquear exibição em iframe (CSP `frame-ancestors 'none'` ou `X-Frame-Options: DENY`), `X-Content-Type-Options: nosniff`, `Referrer-Policy`; avaliar CSP completa.
