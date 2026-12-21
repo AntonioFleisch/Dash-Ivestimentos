@@ -39,6 +39,7 @@ Formato: data — decisão — motivo.
 - 2026-12-21 — Carteira selecionada em cookie httpOnly validado no servidor; sem cookie: Pessoal se tiver ao menos um registro, senão Demo.
 - 2026-12-21 — Seed só roda com DATABASE_ENV=development (.env.local, branch dev) ou com --allow-production; sem a variável, recusa.
 - 2026-12-21 — Todas as dependências da task 001 instaladas na 001a — tasks paralelas não disputam package.json.
+- 2026-12-21 — Node fixado em `"engines": { "node": "22.x" }` — a Vercel segue o campo engines; com `>=22` usava Node 26, diferente do CI e do AGENTS.md.
 - 2026-12-21 — Lint de dinheiro bloqueia parseFloat e parseInt globais, Number(x), new Number(x), Number.parseFloat/parseInt e + unário; Number.isInteger e similares permitidos.
 - 2026-12-21 — Cliente do banco dividido: create.ts sem server-only (usado pelo seed, fora do Next) e client.ts com server-only; código de cliente nunca importa banco, conectores ou sessão (teste + lint).
 - 2026-12-21 — accounts e assets guardam connector_id de origem; o manual só edita/exclui registros de origem manual.

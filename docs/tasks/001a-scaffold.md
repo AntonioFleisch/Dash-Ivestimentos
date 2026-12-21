@@ -41,7 +41,7 @@ Use as versões estáveis mais recentes no momento da implementação e registre
 - Nenhuma outra dependência. Justifique cada uma no PR (convencoes.md).
 
 ### package.json
-- `"packageManager": "pnpm@<versão exata>"`, `"engines": { "node": ">=22" }`.
+- `"packageManager": "pnpm@<versão exata>"`, `"engines": { "node": "22.x" }` — a Vercel escolhe a versão do Node pelo campo `engines`; com `>=22` ela usaria a mais nova, diferente do CI (corrigido no PR #2).
 - Scripts (multiplataforma):
   - `dev` → `next dev`
   - `build` → `next build`

@@ -126,7 +126,7 @@ export function createSimulatedProvider(config: { seed: number; instruments: Rec
   - Snapshots mensais (último dia de cada mês, e na âncora) de saldo de todos os ativos de renda fixa, coerentes com aportes e resgates (saldo cresce de forma plausível; resgate reduz). Também há snapshot em toda data de movimentação de RF (compra, venda, aporte ou resgate com ativo RF), refletindo a movimentação — evita quedas falsas no gráfico entre a saída do caixa e o próximo saldo.
   - Saldo em conta coerente (docs/decisions.md, caixa derivado): dinheiro entra nas contas por aportes externos sem ativo (ou direto na RF por aporte com ativo RF); compras só acontecem com caixa suficiente; vendas e proventos voltam ao caixa; resgates externos saem do caixa ou direto da RF. O caixa de toda conta, calculado por `cashBalance`, nunca é negativo em nenhuma data.
   - IDs determinísticos: UUID derivado de SHA-256 de uma chave estável (ex.: `demo:account:rico-1`); `source_ref` `demo:<n>`; `hash` via `transactionHash`. Rodar duas vezes produz exatamente os mesmos dados.
-  - Toda movimentação passa em `validateTransaction`; todo par em `validateTransferPair`.
+  - Toda movimentação passa em `validateTransaction(t, ativoDeT)`; todo par em `validateTransferPair`.
 
 ### src/lib/connectors/demo-seed.ts
 ```ts
@@ -143,7 +143,7 @@ Escrita SOMENTE na carteira `pessoal` (constante no código). Funções recebem 
 `manual-schemas.ts` exporta os schemas zod usados pelas Server Actions (entrada de formulário: strings), com mensagens em pt-BR:
 - `parseDecimalInput(s)`: aceita "1234,56", "1.234,56" e "1234.56" → `DecimalString` canônica; recusa vazio, notação exponencial e mais de 18 casas. Manipulação de string; sem `Number`.
 - Datas `aaaa-mm-dd` válidas; IDs uuid.
-- `accountInput`, `assetInput` (aplica `validateClassification`; classe `caixa` não é cadastrável), `transactionInput` (aplica `validateTransaction`; o formulário informa a quantidade em módulo e a função aplica o sinal do tipo), `transferInput` (ativo opcional — sem ativo é transferência de caixa em BRL; conta origem e destino diferentes; quantidade ou valor > 0; data), `balanceInput` (conta, ativo de renda fixa, data, saldo ≥ 0).
+- `accountInput`, `assetInput` (aplica `validateClassification`; classe `caixa` não é cadastrável), `transactionInput` (valida formato e campos; `validateTransaction` é aplicada em `manual.ts`, depois de carregar o ativo da carteira pessoal; o formulário informa a quantidade em módulo e a função aplica o sinal do tipo), `transferInput` (ativo opcional — sem ativo é transferência de caixa em BRL; conta origem e destino diferentes; quantidade ou valor > 0; data), `balanceInput` (conta, ativo de renda fixa, data, saldo ≥ 0).
 
 `manual.ts`:
 ```ts
@@ -157,6 +157,7 @@ Regras:
 - IDs recebidos são verificados: existem e pertencem a `pessoal`; senão erro "Registro não encontrado." (mesma mensagem para inexistente e de outra carteira).
 - Contas e ativos criados pelo manual gravam `connector_id = 'manual'`.
 - Só edita/exclui contas, ativos, transações e snapshots com `connector_id = 'manual'`; os de outro conector → erro "Este registro veio de outra fonte e não pode ser alterado aqui."
+- `createTransaction` e `updateTransaction`: carregam o ativo (se houver) da carteira pessoal e chamam `validateTransaction(t, ativo)` antes de gravar; erros voltam como mensagens em pt-BR.
 - `createTransaction`: `source_ref` = uuid novo; `hash = transactionHash({ connectorId: 'manual', accountId, sourceRef })`; `connector_id = 'manual'`; `sync_run_id` nulo. Edição preserva `source_ref` e `hash`. Duas entradas idênticas são duas movimentações.
 - Transferência: saída com quantidade negativa e entrada positiva, mesmo ativo, mesma data, `fluxo = 'interno'`. Excluir/editar uma perna afeta o par.
 - `deleteAccount` e `deleteAsset` recusam se houver movimentação, snapshot ou preço ligado ("Exclua antes os lançamentos desta conta/aplicação.").

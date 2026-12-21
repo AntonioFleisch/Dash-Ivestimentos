@@ -147,7 +147,8 @@ export const MOVEMENT_RULES: Record<TipoMovimentacao, {
   fluxoExterno: 'entrada' | 'saida' | null;
 }>;
 export function cashEffect(t: Transaction, assetClasse: AssetClasse | null): DecimalString; // efeito com sinal no caixa da conta (tabela abaixo)
-export function validateTransaction(t: Transaction): string[];
+export function validateTransaction(t: Transaction, asset: Pick<Asset, 'id' | 'classe'> | null): string[];
+// asset = o ativo de t.assetId (null quando t.assetId é null). Inconsistência (assetId sem asset, asset sem assetId ou ids diferentes) → erro "Ativo da movimentação não confere."
 export function validateTransferPair(a: Transaction, b: Transaction): string[]; // mesmo transfer_ref, mesmo ativo (ou ambos sem ativo = caixa), contas diferentes, quantidades opostas que somam zero, mesma data, mesma moeda, fluxo interno
 ```
 Quantidade tem sinal em TODAS as movimentações: positivo entra na posição, negativo sai. Regras (iguais à spec 001 §14.1–14.2):
@@ -164,7 +165,7 @@ Quantidade tem sinal em TODAS as movimentações: positivo entra na posição, n
 | evento_corporativo | ≠ 0 | obrigatório | 0 | nenhum |
 | ajuste_manual | ≠ 0 | obrigatório | 0 | nenhum |
 
-`taxas` nula conta como zero só no efeito do caixa (a taxa não informada não é inventada nem exibida como zero). Nenhuma movimentação altera saldo de renda fixa nesta fase (RF continua avaliada pelo snapshot). `validateTransaction` aplica esta tabela inteira, inclusive o que o CHECK do banco não vê (quantidade nula em compra/venda só para RF; aporte/resgate só com ativo RF).
+`taxas` nula conta como zero só no efeito do caixa (a taxa não informada não é inventada nem exibida como zero). Nenhuma movimentação altera saldo de renda fixa nesta fase (RF continua avaliada pelo snapshot). `validateTransaction` aplica esta tabela inteira, inclusive o que o CHECK do banco não vê (quantidade nula em compra/venda só para RF; aporte/resgate só com ativo RF) — por isso recebe o ativo junto com a movimentação. `validateTransferPair` não depende da classe e recebe só as duas movimentações.
 
 **grouping.ts**
 - `displayGroup(classe: Classe, account: Pick<Account,'institutionId'>): InstitutionId` — `tesouro` → `tesouro_direto`; demais (inclusive `caixa`) → `account.institutionId`. Única função de agrupamento usada por todas as telas.
@@ -291,7 +292,7 @@ tests/domain/ (puros, com datasets pequenos montados no teste):
 - Variação: início null ou "0" → percentual null; início > 0 → percentual correto.
 - Compra/venda/transferência: quantidades coerentes; venda acima da posição → alerta `quantidade_negativa`.
 - Preço médio: compra, compra, venda parcial; transferência leva o custo; evento_corporativo → null.
-- `validateTransaction` e `validateTransferPair` recusam combinações inválidas (fluxo errado, sinal errado, par que não soma zero, compra sem quantidade de ativo de mercado, aporte com ativo de mercado, transferência mista ativo/caixa).
+- `validateTransaction` e `validateTransferPair` recusam combinações inválidas (fluxo errado, sinal errado, par que não soma zero, compra sem quantidade de ativo de mercado, aporte com ativo de mercado, transferência mista ativo/caixa, `asset` que não corresponde a `t.assetId`).
 - Snapshot de RDB não gera movimentação (valuation lê snapshot; transações inalteradas).
 - `pickPrice` nunca combina fontes; fonte desconhecida é ignorada.
 - `formatBRL`, `formatDate`, `formatPercent`, `formatQuantity` com casos de arredondamento, negativos e valores grandes (ex.: "123456789012.345").
