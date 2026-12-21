@@ -6,6 +6,9 @@ Uma ou duas frases.
 ## Contexto e decisões relevantes
 Links para docs/decisions.md e tasks anteriores.
 
+## Guias a ler antes de começar
+- docs/agents/...
+
 ## Arquivos permitidos
 - caminho/arquivo.ts (criar | alterar)
 
@@ -17,6 +20,9 @@ O que NÃO fazer.
 
 ## Critérios de aceite
 - [ ] Verificável por teste ou por inspeção objetiva.
+
+## Testes obrigatórios
+- ...
 
 ## Paralelismo
 Pode rodar em paralelo com: NNN / Sequencial após: NNN
