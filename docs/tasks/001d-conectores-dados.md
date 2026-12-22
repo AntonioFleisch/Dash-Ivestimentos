@@ -9,6 +9,7 @@ Implementar a camada de dados sobre o schema e o domínio de 001b: interface e r
 - Consome de 001b: `Db`, `createDb` (src/lib/db/create.ts), `getDb` (src/lib/db/client.ts), schema, tipos e funções de src/lib/domain (`validateTransaction`, `validateTransferPair`, `validateClassification`, `transactionHash`, `todayInSaoPaulo`, tipos). Helper `createTestDb()` em tests/helpers/db.ts.
 - Consome de 001c: `requireSession()` de src/lib/auth/session.ts.
 - Limite de upload: a Vercel aceita corpo de até 4,5 MB por padrão (https://vercel.com/docs/functions/limitations, conferido em 2026-12-21); usamos 4 MiB (4 194 304 bytes).
+- `attachDatabasePool` (`@vercel/functions`) fecha conexões ociosas antes de a Vercel suspender a função (https://vercel.com/docs/functions/functions-api-reference/vercel-functions-package). A documentação não cita o Pool do Neon, mas a versão 4.0.7 o aceita: detecta o pool pelo formato (`options.idleTimeoutMillis` e evento `release`). Conferido em 2026-12-22 com `@neondatabase/serverless` 1.2.2, nos tipos e em execução com conexão simulada.
 - Mercado Bitcoin e B3: NÃO consulte nem presuma formatos ou endpoints; os stubs não têm parse nem rede.
 
 ## Guias a ler antes de começar
@@ -30,15 +31,23 @@ Implementar a camada de dados sobre o schema e o domínio de 001b: interface e r
 - src/lib/market/types.ts (criar)
 - src/lib/market/simulated.ts (criar)
 - src/lib/db/queries.ts (criar)
+- src/lib/db/create.ts (alterar: só `attachDatabasePool`)
+- package.json e pnpm-lock.yaml (alterar: só adicionar `@vercel/functions`)
 - src/lib/portfolio.ts (criar)
 - scripts/seed.ts (criar)
 - scripts/seed-guard.ts (criar)
 - src/lib/connectors/limits.ts (criar)
 - tests/connectors/** (criar)
 - tests/db/queries.test.ts (criar)
+- tests/db/client.test.ts (alterar: só acrescentar o teste de `attachDatabasePool`)
 - tests/scripts/seed-guard.test.ts (criar)
 
 ## Contrato
+
+### src/lib/db/create.ts
+- Adicionar a dependência `@vercel/functions` na versão exata `4.0.7`.
+- Em `createDb`, chamar `attachDatabasePool(pool)` logo depois de criar o `Pool`. Manter `idleTimeoutMillis: 5000`, o `pool.on("error")` e a assinatura de `createDb`.
+- Sem condição por ambiente: fora da Vercel (local, seed, testes) a função não segura o processo.
 
 ### src/lib/portfolio.ts
 ```ts
@@ -161,6 +170,7 @@ Regras:
 - `createTransaction`: `source_ref` = uuid novo; `hash = transactionHash({ connectorId: 'manual', accountId, sourceRef })`; `connector_id = 'manual'`; `sync_run_id` nulo. Edição preserva `source_ref` e `hash`. Duas entradas idênticas são duas movimentações.
 - Transferência: saída com quantidade negativa e entrada positiva, mesmo ativo, mesma data, `fluxo = 'interno'`. Excluir/editar uma perna afeta o par.
 - `deleteAccount` e `deleteAsset` recusam se houver movimentação, snapshot ou preço ligado ("Exclua antes os lançamentos desta conta/aplicação.").
+- `updateAsset` recusa mudar a `classe` se o ativo tiver movimentação, snapshot ou preço ligado, de qualquer conector ("Exclua antes os lançamentos desta aplicação para mudar a classe."). Os demais campos continuam editáveis. Motivo: um aporte ligado a um ativo que deixou de ser renda fixa faz `cashEffect` lançar erro e derruba a avaliação da carteira inteira.
 - `createBalanceSnapshot`: só para ativo de renda fixa; grava `position_snapshots` com `saldo_informado`, `quantidade` nula, `connector_id = 'manual'`; NÃO cria movimentação; segundo saldo na mesma data para o mesmo par → erro "Já existe saldo nesta data; edite o existente."; datas diferentes preservam o histórico.
 - Movimentações manuais podem usar contas/ativos de outra origem da carteira pessoal (ex.: lançar um aporte numa conta vinda da B3), mas nunca alterá-los.
 
@@ -183,7 +193,7 @@ export async function getConnectorOverview(db: Db, portfolioId: PortfolioId): Pr
 - Parse de Excel da B3, chamadas à API do Mercado Bitcoin, preços reais, Nubank automático.
 - Persistência genérica de resultados de conectores reais; reconciliação; detecção de duplicidade entre fontes.
 - Alterar schema ou migrations (se faltar algo, pare e reporte — mudança de schema é task própria).
-- Alterar package.json.
+- Alterar package.json além de adicionar `@vercel/functions`.
 
 ## Critérios de aceite
 - [ ] `pnpm db:seed` duas vezes contra o branch dev produz os mesmos dados (mesmas contagens e mesmos hashes); a carteira pessoal fica intacta.
@@ -193,6 +203,8 @@ export async function getConnectorOverview(db: Db, portfolioId: PortfolioId): Pr
 - [ ] Stubs registram `nao_implementado` com hash/nome/tamanho (B3) e nunca aparecem como último sucesso.
 - [ ] Mercado Bitcoin não faz nenhuma chamada de rede.
 - [ ] Toda função exportada de queries.ts rejeita quando `requireSession` rejeita.
+- [ ] `updateAsset` não muda a classe de ativo com lançamentos.
+- [ ] `createDb` registra o pool com `attachDatabasePool`; em package.json, só `@vercel/functions` foi adicionada.
 - [ ] `pnpm lint; pnpm typecheck; pnpm test` passam sem DATABASE_URL.
 
 ## Testes obrigatórios
@@ -201,6 +213,8 @@ tests/connectors/ e tests/db/ (PGlite via `createTestDb`; `vi.mock('@/lib/auth/s
 - Isolamento: criar dados manuais em `pessoal`, rodar `replaceDemoPortfolio` e `deleteDemoPortfolio` → pessoal intacto; `getPortfolioDataset('pessoal')` não contém nenhum ativo ou preço demo, mesmo com ticker igual a um ativo demo.
 - Dataset demo: determinismo (duas chamadas iguais), todas as movimentações válidas, pares de transferência válidos, quantidades nunca negativas em qualquer data, caixa de toda conta nunca negativo (verificar em toda data com movimentação), snapshot de RF em toda data de movimentação de RF, preço disponível na âncora, avaliação completa na âncora (sem alerta `caixa_negativo`).
 - Manual: conta e ativo de origem `demo`/`b3_import` (inseridos direto no teste na carteira pessoal) não podem ser editados nem excluídos, com a mensagem de outra fonte; conta e ativo criados pelo manual têm `connector_id = 'manual'`; transferência de caixa cria par sem ativo; duas movimentações idênticas coexistem; editar não muda hash; excluir uma perna de transferência remove o par; conta/ativo de `demo` recusados; transação de conector `demo` não editável; `deleteAccount` com lançamentos recusado; saldo de RDB cria snapshot e zero movimentações; segundo saldo na mesma data recusado; saldos em datas diferentes preservados; correção e exclusão de snapshot manual.
+- `updateAsset`: RDB com aporte → mudar a classe para ação é recusado e nada é gravado; o mesmo com só um snapshot; mudar só o nome é aceito; ativo sem lançamentos pode mudar de classe.
+- `createDb`: `attachDatabasePool` (mockado com `vi.mock('@vercel/functions')`) é chamado uma vez, com o pool do cliente. Os testes existentes de tests/db/client.test.ts continuam passando sem alteração.
 - `parseDecimalInput`: "1.234,56" → "1234.56"; "0,000000000000000001" aceito; 19 casas recusado; "1e3" recusado; "abc" recusado.
 - B3 stub: `.xls`, `.csv` e sem extensão recusados; 4 194 305 bytes recusado; arquivo válido → sync_run `nao_implementado` com hash correto, nenhuma linha nova em transactions/position_snapshots; nenhuma escrita em disco (espiar `node:fs` para garantir que não é chamado).
 - MB stub: `globalThis.fetch` espionado não é chamado; sync_run `nao_implementado`.

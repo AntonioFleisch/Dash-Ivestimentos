@@ -45,3 +45,8 @@ Formato: data — decisão — motivo.
 - 2026-12-21 — accounts e assets guardam connector_id de origem; o manual só edita/exclui registros de origem manual.
 - 2026-12-21 — Capacidade dos conectores calculada pelo registry em código (depende de env); tabela connectors só com id e tipo, para FKs.
 - 2026-12-21 — Exceção justificada: a 001b junta schema, tipos e domínio numa task, porque nenhuma task paralela consome o schema.
+- 2026-12-22 — Custo médio é diário e não tem finalidade fiscal: em cada data, compras, depois transferências, depois vendas, com desempate por id crescente; cada par de transferência é processado junto, pelo menor id — a data não tem hora, então o resultado não pode depender da ordem de leitura do banco. Limite aceito: em cadeias de transferências no mesmo dia (a→b→c), o resultado é sempre o mesmo para os mesmos dados, mas pode não refletir a ordem real ou ser nulo.
+- 2026-12-22 — Snapshots do mesmo ativo e conta na mesma data: vale o de menor connector_id e, em novo empate, o de menor id — resultado independente da ordem de leitura.
+- 2026-12-22 — Ativo de mercado com snapshot e sem movimentações aparece como "sem avaliação" — a posição de mercado vem das movimentações; revalidar no importador real da B3.
+- 2026-12-22 — A classe de um ativo com lançamentos não pode ser alterada — aportes e resgates ligados a ele dependem de a classe ser renda fixa.
+- 2026-12-22 — Pool do Neon registrado com attachDatabasePool (@vercel/functions) — fecha conexões ociosas antes de a Vercel suspender a função.
