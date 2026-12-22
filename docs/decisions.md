@@ -51,3 +51,5 @@ Formato: data — decisão — motivo.
 - 2026-12-22 — A classe de um ativo com lançamentos não pode ser alterada — aportes e resgates ligados a ele dependem de a classe ser renda fixa.
 - 2026-12-22 — Pool do Neon registrado com attachDatabasePool (@vercel/functions) — fecha conexões ociosas antes de a Vercel suspender a função.
 - 2026-12-22 — Número digitado em formato ambíguo é recusado: sem vírgula, com um único ponto, 1 a 3 dígitos antes (o primeiro diferente de zero) e exatamente 3 depois ("1.234", "10.000") — pode ser milhar ou decimal, e aceitar gravaria um valor mil vezes menor sem aviso. "0.125", "1234.56", "1.234,56" e "10000" continuam aceitos.
+- 2026-12-22 — `@base-ui/react` entra na 001e, como exceção à regra de instalar todas as dependências na 001a — os componentes do shadcn (estilo base-nova) o importam e o CLI não o instala; a 001e roda sozinha, então não disputa package.json.
+- 2026-12-22 — Gráficos usam o Recharts direto, sem o componente `chart` do shadcn — ele troca o recharts 3.11.3 pelo 3.8.0.
