@@ -108,7 +108,7 @@ O README não contém nenhum valor real (strings de conexão, senhas, nomes de p
 src/app/page.tsx exibe só o nome do app ("Dashboard de Investimentos") e o texto "Em construção". Sem dados, sem chamadas ao banco.
 
 ## Fora de escopo
-- Schema, migrations, domínio, autenticação, proxy, conectores, telas (tasks 001b–001f).
+- Schema, migrations, domínio, autenticação, proxy, conectores, telas (tasks 001b–001i).
 - Alterar .github/workflows/ci.yml, AGENTS.md, CLAUDE.md ou docs/.
 - Adicionar componentes shadcn além do `init` (cada tela adiciona os seus).
 - Deploy na Vercel (o usuário faz).

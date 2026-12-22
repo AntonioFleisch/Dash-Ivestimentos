@@ -105,7 +105,7 @@ export interface ConnectorStatus { connectorId: ConnectorId; ultimaTentativa: Sy
 - Usa `B3_MAX_BYTES` de `src/lib/connectors/limits.ts`.
 
 ### src/lib/connectors/limits.ts
-- `export const B3_MAX_BYTES = 4_194_304;` e `export const B3_ACCEPTED_EXTENSION = '.xlsx';`. Arquivo sem nenhum import: é o único de src/lib/connectors que código de cliente pode importar (validação no navegador, 001f).
+- `export const B3_MAX_BYTES = 4_194_304;` e `export const B3_ACCEPTED_EXTENSION = '.xlsx';`. Arquivo sem nenhum import: é o único de src/lib/connectors que código de cliente pode importar (validação no navegador, 001h).
 
 ### src/lib/connectors/mercado-bitcoin.ts — STUB
 - `validateConfig`: informa se MB_API_KEY e MB_API_SECRET estão preenchidas, sem expor valores. Nunca é obrigatório.
@@ -147,7 +147,7 @@ export async function deleteDemoPortfolio(db: Db): Promise<void>;
 - `replaceDemoPortfolio` exclui, insere o dataset e registra um sync_run do conector `demo` com `resultado = 'sucesso'` e `registros_processados`; as transações demo apontam para esse sync_run.
 
 ### src/lib/connectors/manual.ts e manual-schemas.ts
-Escrita SOMENTE na carteira `pessoal` (constante no código). Funções recebem `db` e entrada já validada; não conhecem sessão (as Server Actions de 001f chamam `requireSession()` antes). Todas as que tocam mais de uma linha usam transação.
+Escrita SOMENTE na carteira `pessoal` (constante no código). Funções recebem `db` e entrada já validada; não conhecem sessão (as Server Actions de 001i chamam `requireSession()` antes). Todas as que tocam mais de uma linha usam transação.
 
 `manual-schemas.ts` exporta os schemas zod usados pelas Server Actions (entrada de formulário: strings), com mensagens em pt-BR:
 - `parseDecimalInput(s)`: aceita "1234,56", "1.234,56" e "1234.56" → `DecimalString` canônica; recusa vazio, notação exponencial e mais de 18 casas. Manipulação de string; sem `Number`.
@@ -181,7 +181,7 @@ export async function getPortfolioDataset(db: Db, portfolioId: PortfolioId, refD
 export async function listInstitutions(db: Db): Promise<Institution[]>;
 export async function getConnectorOverview(db: Db, portfolioId: PortfolioId): Promise<Array<{ connector: { id: ConnectorId; nome: string }; capabilities: ConnectorCapabilities; status: ConnectorStatus }>>;
 ```
-001e e 001f acrescentam funções neste arquivo, seguindo a mesma regra.
+001e acrescenta funções neste arquivo; a partir da 001g, cada área tem o próprio arquivo de queries, com a mesma regra.
 
 ### scripts/seed-guard.ts e scripts/seed.ts
 - `assertSeedAllowed({ argv, env }): void` — permite se `env.DATABASE_ENV === 'development'` OU `argv` contém `--allow-production`; caso contrário lança erro "Seed recusado: defina DATABASE_ENV=development (branch dev do Neon) ou use --allow-production." Ausência da variável = recusa.
@@ -189,7 +189,7 @@ export async function getConnectorOverview(db: Db, portfolioId: PortfolioId): Pr
 - `DATABASE_ENV` já está no .env.example e no README (task 001a).
 
 ## Fora de escopo
-- Telas, Server Actions, Route Handlers (001e/001f).
+- Telas, Server Actions, Route Handlers (001e, 001g, 001h e 001i).
 - Parse de Excel da B3, chamadas à API do Mercado Bitcoin, preços reais, Nubank automático.
 - Persistência genérica de resultados de conectores reais; reconciliação; detecção de duplicidade entre fontes.
 - Alterar schema ou migrations (se faltar algo, pare e reporte — mudança de schema é task própria).

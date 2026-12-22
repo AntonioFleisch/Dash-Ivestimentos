@@ -1,7 +1,7 @@
 # 001 — Esqueleto do dashboard + arquitetura de conectores
 
-> Spec-mãe. O Codex implementa as subtarefas 001a–001f (arquivos próprios em docs/tasks/), uma por vez; esta spec é a referência de negócio e os critérios de aceite finais.
-> Subtarefas: [001a](001a-scaffold.md) · [001b](001b-banco-dominio.md) · [001c](001c-autenticacao.md) · [001d](001d-conectores-dados.md) · [001e](001e-telas-visao-carteira-instituicoes.md) · [001f](001f-telas-ativo-movimentacoes-conexoes.md)
+> Spec-mãe. O Codex implementa as subtarefas 001a–001i (arquivos próprios em docs/tasks/), uma por sessão; a seção 12 diz a ordem e o que roda em paralelo; esta spec é a referência de negócio e os critérios de aceite finais.
+> Subtarefas: [001a](001a-scaffold.md) · [001b](001b-banco-dominio.md) · [001c](001c-autenticacao.md) · [001d](001d-conectores-dados.md) · [001e](001e-telas-visao-carteira-instituicoes.md) · [001f](001f-base-telas-restantes.md) · [001g](001g-telas-ativo-movimentacoes.md) · [001h](001h-tela-conexoes.md) · [001i](001i-telas-lancamentos.md)
 
 ## 1. Objetivo
 Primeira versão navegável, publicada na Vercel e protegida por senha, de um dashboard pessoal que consolida ativos, movimentações, posições e evolução patrimonial de várias fontes.
@@ -204,15 +204,20 @@ Importador real da B3, integração real com Mercado Bitcoin, integração com N
 | [001c](001c-autenticacao.md) | Login, sessão, proxy, requireSession, logout, validação de segredos | Após 001a; paralela com 001b |
 | [001d](001d-conectores-dados.md) | Conectores, registry, sync_runs, demo + seed, manual, stubs, provedor simulado, queries | Após 001b e 001c |
 | [001e](001e-telas-visao-carteira-instituicoes.md) | Layout, navegação, tema, seletor de carteira, Visão geral, Carteira, Instituições | Após 001d |
-| [001f](001f-telas-ativo-movimentacoes-conexoes.md) | Ativo, Movimentações + CSV, Conexões + upload, lançamentos manuais, excluir demo, revisão final | Após 001e |
+| [001f](001f-base-telas-restantes.md) | Base das telas restantes, sem telas: decimal sem milhar, rótulos de movimentação, erros de operação, direção do ajuste | Após 001d; paralela com 001e |
+| [001g](001g-telas-ativo-movimentacoes.md) | Ativo, Movimentações + CSV | Após 001e e 001f; paralela com 001h e 001i |
+| [001h](001h-tela-conexoes.md) | Conexões + upload B3, sincronização, excluir demo | Após 001e e 001f; paralela com 001g e 001i |
+| [001i](001i-telas-lancamentos.md) | Lançamentos manuais | Após 001e e 001f; paralela com 001g e 001h |
+| Revisão final | O Claude Code confere a seção 13 inteira na `main` e marca cada critério com a evidência; deploy e README no Windows ficam a validar pelo usuário | Após 001g, 001h e 001i |
 
 Onde fica o quê (contrato entre subtarefas):
 - Funções de cálculo: src/lib/domain/ (001b). Nenhuma outra task recalcula patrimônio.
-- Leitura do banco: src/lib/db/queries.ts (001d cria; 001e e 001f acrescentam funções). Toda função exportada chama requireSession().
+- Leitura do banco: src/lib/db/queries.ts para o que mais de uma tela usa (001d cria; 001e acrescenta). A partir da 001g, um arquivo por área: src/lib/db/transaction-queries.ts (001g) e src/lib/db/entry-queries.ts (001i). Toda função exportada chama requireSession().
 - Escrita no banco: funções em src/lib/connectors/ (001d), recebem `db` e entrada já validada, sem conhecer a sessão.
-- Server Actions: em `actions.ts` ao lado da rota que as usa, em src/app/(app)/**/actions.ts (001e e 001f). Cada uma chama requireSession(), valida a entrada com zod e chama as funções de 001d.
-- Telas de lançamento manual: src/app/(app)/lancamentos/** (001f).
-- Route Handlers: upload B3 em src/app/(app)/conexoes/b3/upload/route.ts; exportação CSV em src/app/(app)/movimentacoes/exportar/route.ts (001f).
+- Server Actions: em `actions.ts` ao lado da rota que as usa, em src/app/(app)/**/actions.ts (001e, 001h e 001i). Cada uma chama requireSession(), valida a entrada com zod e chama as funções de 001d.
+- Telas de lançamento manual: src/app/(app)/lancamentos/** (001i).
+- Componentes de uma tela só: na pasta da rota. src/components recebe o que mais de uma tela usa.
+- Route Handlers: upload B3 em src/app/(app)/conexoes/b3/upload/route.ts (001h); exportação CSV em src/app/(app)/movimentacoes/exportar/route.ts (001g).
 
 ## 13. Critérios de aceite
 ### Funcionais

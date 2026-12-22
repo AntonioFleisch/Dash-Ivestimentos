@@ -47,7 +47,7 @@ Entregar a casca navegável do app (layout, navegação, tema claro/escuro, sele
 | `/` | src/app/(app)/page.tsx | Visão geral |
 | `/carteira` | src/app/(app)/carteira/page.tsx | Carteira |
 | `/instituicoes` | src/app/(app)/instituicoes/page.tsx | Instituições |
-Links da navegação para `/ativos/[id]`, `/movimentacoes`, `/conexoes` e `/lancamentos` já aparecem; as páginas são criadas em 001f (até lá, 404 é aceitável).
+Links da navegação para `/ativos/[id]`, `/movimentacoes`, `/conexoes` e `/lancamentos` já aparecem; as páginas são criadas em 001g, 001h e 001i (até lá, 404 é aceitável).
 
 ### Seleção de carteira — src/lib/portfolio-selection.ts (`import 'server-only'`)
 ```ts
@@ -60,7 +60,7 @@ export async function selectPortfolio(formData: FormData): Promise<void>; // req
 ```
 Nova query em src/lib/db/queries.ts (começa com `await requireSession()`): `portfolioHasData(db, p): Promise<boolean>` — true se a carteira tiver ao menos uma conta, ativo, movimentação ou snapshot.
 
-Toda página e (em 001f) toda action/route lê a carteira com `getSelectedPortfolio()` no servidor; nunca confia em parâmetro do cliente para escolher a carteira.
+Toda página e (em 001g, 001h e 001i) toda action/route lê a carteira com `getSelectedPortfolio()` no servidor; nunca confia em parâmetro do cliente para escolher a carteira.
 
 ### Layout — src/app/(app)/layout.tsx
 - Chama `requireSession()`.
@@ -128,7 +128,7 @@ Variação "no mês": de `endOfMonth(mês anterior)` até refDate. "Em 12 meses"
 - Client Components recebem só strings já formatadas e strings decimais; nunca o dataset inteiro.
 
 ## Fora de escopo
-- Páginas Ativo, Movimentações, Conexões, Lançamentos, upload, CSV, exclusão do demo (001f).
+- Páginas Ativo, Movimentações, Conexões, Lançamentos, upload, CSV, exclusão do demo (001g, 001h e 001i).
 - Qualquer cálculo financeiro fora de src/lib/domain.
 - Rentabilidade, câmbio, preços reais.
 - Alterar schema, migrations, conectores, auth ou package.json (exceto adicionar `@base-ui/react`).

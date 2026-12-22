@@ -54,7 +54,7 @@ export async function clearSessionCookie(): Promise<void>;
 ```
 Atributos do cookie: `httpOnly: true`, `sameSite: 'lax'`, `path: '/'`, `maxAge: SESSION_MAX_AGE_SECONDS`, `secure: process.env.NODE_ENV === 'production'`.
 
-`requireSession()` é a função central que 001d, 001e e 001f chamam no início de TODA query protegida, Server Action e Route Handler. Em Route Handler, o redirect para /login devolve resposta de redirecionamento sem dados; isso é o comportamento esperado.
+`requireSession()` é a função central que 001d, 001e, 001g, 001h e 001i chamam no início de TODA query protegida, Server Action e Route Handler. Em Route Handler, o redirect para /login devolve resposta de redirecionamento sem dados; isso é o comportamento esperado.
 
 ### src/lib/auth/actions.ts (`'use server'`)
 ```ts
