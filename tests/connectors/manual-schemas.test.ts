@@ -47,3 +47,26 @@ it("valida classe, exposição, data civil, precisão, UUIDs e sinal", () => {
   expect(transferInput.safeParse(transfer).success).toBe(false);
   expect(transferInput.safeParse({ ...transfer, toAccountId: randomUUID(), valor: "0" }).success).toBe(false);
 });
+
+const movementWithQuantity = {
+  accountId: randomUUID(), assetId: randomUUID(), data: "2026-01-05", quantidade: "2",
+};
+
+it.each(["evento_corporativo", "ajuste_manual"])("exige direção explícita para %s", (tipo) => {
+  const movement = { ...movementWithQuantity, tipo };
+  for (const input of [movement, { ...movement, direcao: "" }]) {
+    const result = transactionInput.safeParse(input);
+    expect(result.error?.issues).toMatchObject([
+      { path: ["direcao"], message: "Escolha entrada ou saída." },
+    ]);
+  }
+  for (const direcao of ["entrada", "saida"]) {
+    expect(transactionInput.parse({ ...movement, direcao }).direcao).toBe(direcao);
+  }
+});
+
+it("aceita compra com direção ausente ou vazia sem presumir entrada", () => {
+  const purchase = { ...movementWithQuantity, tipo: "compra", valor: "10" };
+  expect(transactionInput.parse(purchase).direcao).toBeNull();
+  expect(transactionInput.parse({ ...purchase, direcao: "" }).direcao).toBeNull();
+});

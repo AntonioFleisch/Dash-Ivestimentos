@@ -17,6 +17,10 @@ export function formatQuantity(s: DecimalString): string {
   return formatDecimal(quantity.toFixed(), quantity.decimalPlaces());
 }
 
+export function formatPlainDecimal(s: DecimalString): string {
+  return dec(s).toFixed().replace(".", ",");
+}
+
 export function formatPercent(s: DecimalString, casas = 2): string {
   return `${formatDecimal(s, casas)}%`;
 }
