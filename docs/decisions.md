@@ -50,3 +50,4 @@ Formato: data — decisão — motivo.
 - 2026-12-22 — Ativo de mercado com snapshot e sem movimentações aparece como "sem avaliação" — a posição de mercado vem das movimentações; revalidar no importador real da B3.
 - 2026-12-22 — A classe de um ativo com lançamentos não pode ser alterada — aportes e resgates ligados a ele dependem de a classe ser renda fixa.
 - 2026-12-22 — Pool do Neon registrado com attachDatabasePool (@vercel/functions) — fecha conexões ociosas antes de a Vercel suspender a função.
+- 2026-12-22 — Número digitado em formato ambíguo é recusado: sem vírgula, com um único ponto, 1 a 3 dígitos antes (o primeiro diferente de zero) e exatamente 3 depois ("1.234", "10.000") — pode ser milhar ou decimal, e aceitar gravaria um valor mil vezes menor sem aviso. "0.125", "1234.56", "1.234,56" e "10000" continuam aceitos.

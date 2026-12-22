@@ -98,12 +98,18 @@ export async function deleteDemoData(formData: FormData): Promise<{ ok: boolean;
 ### Lançamentos — src/app/(app)/lancamentos/**
 - Páginas: `/lancamentos` (índice com contas, aplicações, movimentações manuais e saldos), `/lancamentos/contas`, `/lancamentos/aplicacoes`, `/lancamentos/movimentacoes`, `/lancamentos/transferencias`, `/lancamentos/saldos` (estrutura interna livre: novo/editar via subrotas ou diálogos).
 - Se a carteira selecionada não for `pessoal`, as páginas mostram "Lançamentos manuais só na carteira pessoal" e as actions recusam.
-- `src/app/(app)/lancamentos/actions.ts`: uma Server Action por operação de `manual.ts` (criar/editar/excluir conta, aplicação, movimentação, transferência, saldo). Cada uma: `await requireSession()` → confere carteira `pessoal` → valida com os schemas de `manual-schemas.ts` → chama `manual.ts` → `revalidatePath`. Erros devolvidos como mensagem em pt-BR, sem valores financeiros em log.
+- `src/app/(app)/lancamentos/actions.ts`: uma Server Action por operação de `manual.ts` (criar/editar/excluir conta, aplicação, movimentação, transferência, saldo). Cada uma: `await requireSession()` → confere carteira `pessoal` → valida com os schemas de `manual-schemas.ts` → chama `manual.ts` → `revalidatePath`. Erros devolvidos como mensagem em pt-BR, conforme a seção "Mensagens de erro".
 - Contas e aplicações de outra origem (connector_id ≠ manual) aparecem sem botões de editar/excluir, com a indicação da origem; a action recusa mesmo assim.
 - Transferências: com ativo (move quantidade) ou sem ativo (move saldo em conta entre contas, em BRL).
 - Formulários: campos decimais como texto (aceitam vírgula), sem `type="number"`; quantidade digitada em módulo (o sinal vem do tipo); datas `type="date"`; selects de conta/ativo listam só registros da carteira pessoal.
 - Fluxo de RDB (spec 001 §8 Manual): cadastrar aplicação → registrar aporte inicial → "Atualizar saldo" (data + saldo) cria snapshot; a tela mostra o histórico de saldos e deixa corrigir/excluir; não oferece "gerar rendimento".
 - Exclusão sempre com confirmação.
+
+### Mensagens de erro — todas as actions e o upload
+- A tela só mostra mensagens escritas por nós: as dos schemas de `manual-schemas.ts`, as de `ManualError` (classe dos erros de regra, exportada por `manual.ts`), as de `runConnector` e as fixas definidas nesta task.
+- Qualquer outro erro vira "Não foi possível concluir a operação. Tente novamente." (no upload, com status 500). Motivo: a mensagem do erro de banco (`DrizzleQueryError`) contém o SQL e os valores digitados.
+- No log, só uma mensagem fixa; nunca o objeto do erro, a mensagem ou a causa dele.
+- O `try/catch` envolve só a operação (`manual.ts`, `runConnector` ou `deleteDemoPortfolio`). `requireSession()` e as funções que a chamam ficam fora: sem sessão, o redirect do Next é um erro lançado, e um `catch` o transformaria em mensagem de erro.
 
 ### Revisão final
 No PR, uma seção "Critérios da spec 001" com cada item da seção 13 da spec-mãe marcado e com a evidência (teste ou verificação manual). Itens que dependem do usuário (deploy na Vercel, README validado no Windows) ficam marcados como "a validar pelo usuário".
@@ -121,6 +127,7 @@ No PR, uma seção "Critérios da spec 001" com cada item da seção 13 da spec-
 - [ ] Lançamentos na pessoal: criar/editar/excluir conta, aplicação, movimentação, transferência e saldo; atualizar saldo de RDB não cria movimentação; ações recusadas na demo.
 - [ ] "Excluir dados demo" exige `EXCLUIR` validado no servidor e preserva a carteira pessoal.
 - [ ] Ativo de outra carteira → 404.
+- [ ] Falha do banco numa action ou no upload mostra só a mensagem genérica; SQL e valores digitados não aparecem na tela nem no log.
 - [ ] Seção "Critérios da spec 001" preenchida no PR.
 - [ ] `pnpm lint; pnpm typecheck; pnpm test; pnpm build` passam.
 
@@ -131,6 +138,7 @@ No PR, uma seção "Critérios da spec 001" com cada item da seção 13 da spec-
 - tests/app/conexoes-actions.test.ts: sem sessão → recusa; `deleteDemoData` sem `EXCLUIR` → recusa sem excluir; com `EXCLUIR` → demo vazio e pessoal intacto; `syncConnector('mercado_bitcoin')` → `nao_implementado`.
 - tests/app/lancamentos-actions.test.ts: sem sessão → recusa sem tocar no banco (para cada action); carteira demo → recusa; entrada inválida → mensagem de erro; fluxo completo de RDB (aplicação, aporte, dois saldos, correção, exclusão) sem movimentações extras; editar/excluir conta ou ativo de outra origem → recusado; transferência de caixa cria par sem ativo e não altera o patrimônio.
 - tests/app/asset-detail.test.ts: `getAssetDetail` com id de outra carteira → null.
+- Em upload-route, conexoes-actions e lancamentos-actions: falha do banco simulada, com SQL e um valor reconhecível na mensagem → mensagem genérica, sem esse texto na resposta nem no log (`console.error` espionado). Em lancamentos-actions: `ManualError` → a mensagem dele; sem sessão, o redirect não vira mensagem de erro.
 
 ## Paralelismo
 Sequencial após: 001e
