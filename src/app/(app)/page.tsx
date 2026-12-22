@@ -1,0 +1,138 @@
+import { ArrowRight, Clock3 } from "lucide-react";
+import Link from "next/link";
+import { AllocationChart, HistoryChart } from "@/components/charts";
+import { DimensionSelect } from "@/components/dimension-select";
+import { EmptyPortfolio, label, PageHeader, PartialNotice, PositionName, rowId, shareLabel, Sources } from "@/components/portfolio";
+import { getDb } from "@/lib/db/client";
+import { getPortfolioDataset } from "@/lib/db/queries";
+import { allocate } from "@/lib/domain/allocation";
+import { addMonths, endOfMonth } from "@/lib/domain/dates";
+import { dimensions, filterValues, largestPositions, type SearchParams } from "@/lib/domain/filters";
+import { formatBRL, formatPercent } from "@/lib/domain/format";
+import { axisTicks, firstDataDate, seriesDates, variationBetween, type SeriesRange } from "@/lib/domain/series";
+import { patrimonySeries, valuePortfolio } from "@/lib/domain/valuation";
+import { defaultReferenceDate } from "@/lib/portfolio";
+import { getSelectedPortfolio } from "@/lib/portfolio-selection";
+
+const periods: SeriesRange[] = ["1M", "6M", "12M", "TUDO"];
+const colors = ["#25867c", "#617ea4", "#c0904d", "#9081a8", "#8c9b70", "#ba7061",
+  "#48728a", "#958378", "#849cb1", "#598558", "#b08c99", "#70818a"];
+
+function signed(value: string, format: (value: string) => string) {
+  return value.startsWith("-") ? format(value).replace("-", "−") : (value === "0" ? "" : "+") + format(value);
+}
+
+function Variation({ title, change }: { title: string; change: ReturnType<typeof variationBetween> }) {
+  const { diferenca, percentual, parcialInicio, parcialFim } = change;
+  return (
+    <div className="space-y-1">
+      <h3 className="text-sm text-muted-foreground">{title}</h3>
+      {diferenca !== null && <p className="text-lg font-semibold tracking-tight">{signed(diferenca, formatBRL)}</p>}
+      {percentual === null
+        ? <p className="text-xs">Indisponível · {diferenca === null ? "Sem histórico no início do período" : "Patrimônio inicial não positivo"}</p>
+        : <p className={percentual.startsWith("-") ? "font-medium text-destructive" : "font-medium text-primary"}>{signed(percentual, formatPercent)}</p>}
+      {(parcialInicio || parcialFim) && <p className="warning">Avaliação parcial {parcialInicio && parcialFim ? "nas duas datas" : parcialInicio ? "no início" : "no fim"}</p>}
+    </div>
+  );
+}
+
+export default async function Overview({ searchParams }: { searchParams: Promise<SearchParams> }) {
+  const portfolio = await getSelectedPortfolio();
+  const date = defaultReferenceDate(portfolio, new Date());
+  const ds = await getPortfolioDataset(getDb(), portfolio, date);
+  const valuation = valuePortfolio(ds, date);
+  const header = <PageHeader title="Visão geral" date={date} />;
+  if (!valuation.posicoes.length) return <>{header}<EmptyPortfolio portfolio={portfolio} /></>;
+
+  const params = await searchParams;
+  const period = periods.find((p) => p === params.periodo) ?? "12M";
+  const dimension = dimensions.find((d) => d === params.alocacao) ?? "natureza";
+  const history = patrimonySeries(ds, seriesDates(period, date, firstDataDate(ds)));
+  const allocation = allocate(valuation, dimension);
+  const categories: string[] = filterValues[dimension];
+  const largest = largestPositions(valuation);
+
+  return (
+    <>
+      {header}
+      <section className="panel">
+        <div className="grid items-center gap-5 md:grid-cols-[1fr_1.2fr] xl:grid-cols-[1fr_1.35fr_auto]">
+          <div className="space-y-2">
+            <h2 className="text-sm font-medium tracking-normal text-muted-foreground">Patrimônio total</h2>
+            <p className="text-3xl font-bold tracking-tight sm:text-4xl">{largest.length ? formatBRL(valuation.patrimonio) : "Sem avaliação"}</p>
+            <PartialNotice valuation={valuation} />
+          </div>
+          <div className="grid grid-cols-2 gap-3 md:border-l md:pl-6">
+            <Variation title="Variação no mês" change={variationBetween(ds, endOfMonth(addMonths(date, -1)), date)} />
+            <Variation title="Em 12 meses" change={variationBetween(ds, addMonths(date, -12), date)} />
+            <p className="col-span-2 text-xs text-muted-foreground">Inclui aportes e resgates. Não representa rentabilidade.</p>
+          </div>
+          <div className="flex items-center gap-2 rounded-lg bg-muted px-3 py-3 text-xs font-medium text-muted-foreground md:col-span-2 xl:col-span-1">
+            <Clock3 size={16} aria-hidden />Rentabilidade — em breve
+          </div>
+        </div>
+        <div className="mt-4 border-t pt-3"><Sources /></div>
+      </section>
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(345px,1fr)]">
+        <section className="panel">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+            <h2>Evolução do patrimônio</h2>
+            <div className="segments">
+              {periods.map((p) => <Link key={p} scroll={false} prefetch={false}
+                aria-current={p === period ? "true" : undefined}
+                href={{ pathname: "/", query: { periodo: p, alocacao: dimension } }}>{p === "TUDO" ? "Tudo" : p}</Link>)}
+            </div>
+          </div>
+          <HistoryChart ticks={axisTicks(history)} points={history.map((p) => ({
+            date: p.data, amount: p.patrimonio, status: p.parcial ? "Avaliação parcial" : "",
+          }))} />
+        </section>
+        <section className="panel space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2>Alocação</h2><DimensionSelect name="alocacao" value={dimension} />
+          </div>
+          {allocation.vazia ? <p>Sem base para alocação.</p> : (
+            <AllocationChart slices={allocation.fatias.map((slice) => ({
+              name: label(slice.chave), amount: slice.valor, percent: slice.percentual,
+              fill: colors[categories.indexOf(slice.chave)] ?? colors[0]!,
+            }))} />
+          )}
+          {allocation.coberturaParcial && <p className="warning">Considera só a parcela avaliada</p>}
+        </section>
+      </div>
+      <section className="panel overflow-hidden p-0 sm:p-0">
+        <div className="flex items-center justify-between gap-2 p-4">
+          <h2>Maiores posições</h2>
+          <Link className="flex items-center gap-1 text-sm font-medium text-primary hover:underline" href="/carteira">
+            Ver carteira <ArrowRight size={16} />
+          </Link>
+        </div>
+        {!largest.length && <p className="p-4">Sem posições avaliadas.</p>}
+        {largest.length > 0 && <div className="overflow-x-auto">
+          <table className="w-full text-right sm:whitespace-nowrap">
+            <thead className="bg-muted/60 text-xs">
+              <tr>
+                <th className="text-left">Posição</th><th className="hidden text-left sm:table-cell">Instituição</th>
+                <th>Valor<span className="sm:hidden"> e %</span></th><th className="hidden sm:table-cell">% da carteira</th>
+              </tr>
+            </thead>
+            <tbody>{largest.map((p) => (
+              <tr key={rowId(p)}>
+                <td className="text-left">
+                  <PositionName position={p} />
+                  <span className="block text-xs text-muted-foreground sm:hidden">{label(p.agrupamento)}</span>
+                </td>
+                <td className="hidden text-left text-muted-foreground sm:table-cell">{label(p.agrupamento)}</td>
+                <td className="font-semibold whitespace-nowrap">
+                  {formatBRL(p.valor)}
+                  <span className="block text-xs font-normal text-muted-foreground sm:hidden">{shareLabel(p.valor, valuation.patrimonio)}</span>
+                </td>
+                <td className="hidden sm:table-cell">{shareLabel(p.valor, valuation.patrimonio)}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>}
+      </section>
+    </>
+  );
+}

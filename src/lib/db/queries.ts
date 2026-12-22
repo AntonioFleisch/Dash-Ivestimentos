@@ -1,11 +1,22 @@
 import "server-only";
-import { and, eq, getTableColumns, lte } from "drizzle-orm";
+import { and, eq, exists, getTableColumns, lte, or } from "drizzle-orm";
 import { requireSession } from "@/lib/auth/session";
 import { getConnector } from "@/lib/connectors/registry";
 import { getConnectorStatuses } from "@/lib/connectors/sync-runs";
 import type { Institution, IsoDate, PortfolioDataset, PortfolioId } from "@/lib/domain/types";
 import type { Db } from "./create";
-import { accounts, assets, institutions, positionSnapshots, prices, transactions } from "./schema";
+import { accounts, assets, institutions, portfolios, positionSnapshots, prices, transactions } from "./schema";
+
+export async function portfolioHasData(db: Db, portfolioId: PortfolioId): Promise<boolean> {
+  await requireSession();
+  const rows = await db.select({ id: portfolios.id }).from(portfolios).where(and(
+    eq(portfolios.id, portfolioId),
+    or(...[accounts, assets, transactions, positionSnapshots].map((table) =>
+      exists(db.select().from(table).where(eq(table.portfolioId, portfolioId))),
+    )),
+  ));
+  return rows.length > 0;
+}
 
 export async function getPortfolioDataset(
   db: Db, portfolioId: PortfolioId, refDate: IsoDate,
