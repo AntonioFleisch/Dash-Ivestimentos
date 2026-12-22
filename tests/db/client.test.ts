@@ -1,7 +1,17 @@
 import { afterEach, expect, it, vi } from "vitest";
+import { attachDatabasePool } from "@vercel/functions";
 import type { Pool } from "@neondatabase/serverless";
 import { createDb, type Db } from "@/lib/db/create";
 import { getDb } from "@/lib/db/client";
+
+vi.mock("@vercel/functions", () => ({ attachDatabasePool: vi.fn() }));
+
+it("registra o pool do cliente na Vercel uma única vez", async () => {
+  vi.mocked(attachDatabasePool).mockClear();
+  const db = createDb("postgresql://localhost/test") as Db & { $client: Pool };
+  expect(attachDatabasePool).toHaveBeenCalledExactlyOnceWith(db.$client);
+  await db.$client.end();
+});
 
 afterEach(() => vi.unstubAllEnvs());
 
