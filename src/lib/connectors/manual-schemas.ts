@@ -7,9 +7,11 @@ import { MOVEMENT_RULES } from "@/lib/domain/movements";
 import type { DecimalString } from "@/lib/domain/types";
 
 const invalidDecimal = "Informe um número decimal com até 18 casas.";
+const ambiguousDecimal = "Valor ambíguo: use vírgula para decimais (ex.: 1234,56).";
 
 export function parseDecimalInput(s: string): DecimalString {
   const text = s.trim();
+  if (/^[+-]?[1-9]\d{0,2}\.\d{3}$/.test(text)) throw new Error(ambiguousDecimal);
   const normalized = text.includes(",") ? text.replaceAll(".", "").replace(",", ".") : text;
   if (text.includes(",") && !/^-?(?:\d+|\d{1,3}(?:\.\d{3})+),\d+$/.test(text)) {
     throw new Error(invalidDecimal);
@@ -30,8 +32,11 @@ function decimalField(integers: number, scale: number, signed = false) {
       if (!signed && value.startsWith("-")) throw new Error();
       if (whole!.length > integers || fraction.length > scale) throw new Error();
       return value;
-    } catch {
-      ctx.addIssue({ code: "custom", message: `Informe um número ${signed ? "" : "não negativo "}com até ${integers} dígitos inteiros e ${scale} casas decimais.` });
+    } catch (error) {
+      const message = error instanceof Error && error.message === ambiguousDecimal
+        ? ambiguousDecimal
+        : `Informe um número ${signed ? "" : "não negativo "}com até ${integers} dígitos inteiros e ${scale} casas decimais.`;
+      ctx.addIssue({ code: "custom", message });
       return z.NEVER;
     }
   });

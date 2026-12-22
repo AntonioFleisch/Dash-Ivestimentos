@@ -6,9 +6,24 @@ import {
 
 it.each([
   ["1234,56", "1234.56"], ["1.234,56", "1234.56"], ["1234.56", "1234.56"],
+  ["0.125", "0.125"], ["1.234,000", "1234"], ["10000", "10000"],
+  ["1234.567", "1234.567"], ["01.234", "1.234"],
   ["0,000000000000000001", "0.000000000000000001"], ["0001,200", "1.2"],
 ])("normaliza %s sem perda", (text, expected) => {
   expect(parseDecimalInput(text)).toBe(expected);
+});
+
+it.each(["1.234", "10.000", "-150.000", "+1.234"])("recusa %s e preserva a orientação nos formulários", (text) => {
+  const message = "Valor ambíguo: use vírgula para decimais (ex.: 1234,56).";
+  expect(() => parseDecimalInput(text)).toThrow(message);
+  const ids = { accountId: randomUUID(), assetId: randomUUID(), data: "2026-01-05" };
+  const results = [
+    balanceInput.safeParse({ ...ids, saldoInformado: text }),
+    transactionInput.safeParse({ ...ids, tipo: "compra", quantidade: text, valor: "10" }),
+    transferInput.safeParse({ fromAccountId: ids.accountId, toAccountId: randomUUID(), data: ids.data, valor: text }),
+    assetInput.safeParse({ nome: "RDB", classe: "rdb", natureza: "renda_fixa", exposicao: "nacional", spread: text }),
+  ];
+  for (const result of results) expect(result.error?.issues[0]?.message).toBe(message);
 });
 
 it.each(["", " ", "1e3", "abc", "0,0000000000000000001", "1.2,34", "1,000.25", "1..23"])(

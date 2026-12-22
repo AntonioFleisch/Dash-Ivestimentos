@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { eq } from "drizzle-orm";
+import { DrizzleQueryError, eq } from "drizzle-orm";
 import { beforeAll, expect, it } from "vitest";
 import * as manual from "@/lib/connectors/manual";
 import {
@@ -31,6 +31,14 @@ async function createPair() {
   const b = await manual.createAsset(db, rdb);
   return { accountId: a.id, assetId: b.id };
 }
+
+it("distingue erros de regra das falhas do banco", async () => {
+  await expect(manual.deleteAccount(db, randomUUID())).rejects.toBeInstanceOf(manual.ManualError);
+
+  const failure = db.transaction((tx) => manual.createAccount(tx, account), { accessMode: "read only" });
+  await expect(failure).rejects.toBeInstanceOf(DrizzleQueryError);
+  await expect(failure).rejects.not.toBeInstanceOf(manual.ManualError);
+});
 
 it("protege a classe com aporte, mantém nome editável e só exclui depois de remover os lançamentos", async () => {
   const a = await manual.createAccount(db, account);

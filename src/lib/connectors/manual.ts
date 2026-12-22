@@ -19,15 +19,19 @@ type BalanceInput = z.output<typeof balanceInput>;
 type TransactionInput = z.output<typeof transactionInput>;
 type TransferInput = z.output<typeof transferInput>;
 
+export class ManualError extends Error {
+  override name = "ManualError";
+}
+
 const origin = { portfolioId: "pessoal", connectorId: "manual" } as const;
 const notFound = "Registro não encontrado.";
 const linked = "Exclua antes os lançamentos desta conta/aplicação.";
 const duplicateBalance = "Já existe saldo nesta data; edite o existente.";
 
 function requireRow<T extends { connectorId: string }>(row: T | undefined, edit = false): T {
-  if (!row) throw new Error(notFound);
+  if (!row) throw new ManualError(notFound);
   if (edit && row.connectorId !== "manual") {
-    throw new Error("Este registro veio de outra fonte e não pode ser alterado aqui.");
+    throw new ManualError("Este registro veio de outra fonte e não pode ser alterado aqui.");
   }
   return row;
 }
@@ -75,7 +79,7 @@ export async function updateAccount(db: Db, id: string, input: AccountInput) {
 export async function deleteAccount(db: Db, id: string) {
   await db.transaction(async (tx) => {
     await loadAccount(tx, id, true);
-    if (await hasEntries(tx, "accountId", id)) throw new Error(linked);
+    if (await hasEntries(tx, "accountId", id)) throw new ManualError(linked);
     await tx.delete(accounts).where(personal(accounts, id));
   });
 }
@@ -89,7 +93,7 @@ export async function updateAsset(db: Db, id: string, input: AssetInput) {
   return db.transaction(async (tx) => {
     const current = await loadAsset(tx, id, true);
     if (current.classe !== input.classe && await hasEntries(tx, "assetId", id)) {
-      throw new Error("Exclua antes os lançamentos desta aplicação para mudar a classe.");
+      throw new ManualError("Exclua antes os lançamentos desta aplicação para mudar a classe.");
     }
     const [row] = await tx.update(assets).set(input).where(personal(assets, id)).returning();
     return row!;
@@ -99,7 +103,7 @@ export async function updateAsset(db: Db, id: string, input: AssetInput) {
 export async function deleteAsset(db: Db, id: string) {
   await db.transaction(async (tx) => {
     await loadAsset(tx, id, true);
-    if (await hasEntries(tx, "assetId", id)) throw new Error(linked);
+    if (await hasEntries(tx, "assetId", id)) throw new ManualError(linked);
     await tx.delete(assets).where(personal(assets, id));
   });
 }
@@ -115,7 +119,7 @@ function movement(
     sourceRef, hash, syncRunId: null,
   };
   const errors = validateTransaction(row, asset);
-  if (errors.length) throw new Error(errors.join(" "));
+  if (errors.length) throw new ManualError(errors.join(" "));
   return row;
 }
 
@@ -125,7 +129,7 @@ async function loadMovement(db: Db, id: string) {
 }
 
 async function saveMovement(db: Db, input: TransactionInput, previous?: TransactionRow) {
-  if (previous?.transferRef) throw new Error("Edite a transferência pelo par.");
+  if (previous?.transferRef) throw new ManualError("Edite a transferência pelo par.");
   const { direcao, quantidade, ...fields } = input;
   await loadAccount(db, input.accountId);
   const asset = input.assetId ? await loadAsset(db, input.assetId) : null;
@@ -149,12 +153,12 @@ export async function updateTransaction(db: Db, id: string, input: TransactionIn
 }
 
 async function loadPair(db: Db, leg: TransactionRow) {
-  if (!leg.transferRef) throw new Error(notFound);
+  if (!leg.transferRef) throw new ManualError(notFound);
   const [other, extra] = await db.select().from(transactions).where(and(
     eq(transactions.portfolioId, "pessoal"), eq(transactions.transferRef, leg.transferRef), ne(transactions.id, leg.id),
   )).for("update");
   const peer = requireRow(other, true);
-  if (extra) throw new Error("Par de transferência inválido.");
+  if (extra) throw new ManualError("Par de transferência inválido.");
   return dec(leg.quantidade!).isNegative() ? [leg, peer] as const : [peer, leg] as const;
 }
 
@@ -170,7 +174,7 @@ async function savePair(db: Db, input: TransferInput, previous?: readonly [Trans
   const out = movement({ ...fields, accountId: input.fromAccountId, quantidade: "-" + amount }, asset, previous?.[0]);
   const incoming = movement({ ...fields, accountId: input.toAccountId, quantidade: amount }, asset, previous?.[1]);
   const errors = validateTransferPair(out, incoming);
-  if (errors.length) throw new Error(errors.join(" "));
+  if (errors.length) throw new ManualError(errors.join(" "));
   const pair = [out, incoming] as const;
   if (previous) {
     for (const row of pair) await db.update(transactions).set(row).where(personal(transactions, row.id));
@@ -216,17 +220,17 @@ async function saveBalance(db: Db, input: BalanceInput, id?: string) {
     if (id !== undefined) await loadSnapshot(tx, id);
     await loadAccount(tx, input.accountId);
     const asset = await loadAsset(tx, input.assetId);
-    if (!isFixedIncomeClass(asset.classe)) throw new Error("Informe uma aplicação de renda fixa.");
+    if (!isFixedIncomeClass(asset.classe)) throw new ManualError("Informe uma aplicação de renda fixa.");
     const [duplicate] = await tx.select({ id: positionSnapshots.id }).from(positionSnapshots).where(and(
       eq(positionSnapshots.accountId, input.accountId), eq(positionSnapshots.assetId, input.assetId),
       eq(positionSnapshots.data, input.data), id === undefined ? undefined : ne(positionSnapshots.id, id),
     )).limit(1);
-    if (duplicate) throw new Error(duplicateBalance);
+    if (duplicate) throw new ManualError(duplicateBalance);
     const values = { ...input, ...origin, quantidade: null };
     const [row] = id === undefined
       ? await tx.insert(positionSnapshots).values({ ...values, id: randomUUID() }).onConflictDoNothing().returning()
       : await tx.update(positionSnapshots).set(values).where(personal(positionSnapshots, id)).returning();
-    if (!row) throw new Error(duplicateBalance);
+    if (!row) throw new ManualError(duplicateBalance);
     return row;
   });
 }
