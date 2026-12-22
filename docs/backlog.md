@@ -20,6 +20,9 @@
 ## Reconciliação
 - Tela de divergências entre posição calculada e informada; duplicidade entre fontes.
 
+## Robustez da avaliação
+- `cashEffect` lança erro em aporte ou resgate ligado a ativo que não é renda fixa, e o erro derruba a avaliação da carteira inteira. A 001d impede esse estado nos lançamentos manuais; antes do primeiro conector real, trocar o erro por um alerta que afete só a conta envolvida.
+
 ## Segurança
 - Rate limiting persistente de login; backup e recuperação do banco; auditoria de alterações; revisão periódica de segredos.
 - Revogação de sessões: hoje só trocando SESSION_SECRET, o que derruba todas. Avaliar revogação individual (ex.: versão de sessão guardada no servidor) se o risco justificar.
