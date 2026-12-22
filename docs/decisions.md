@@ -58,3 +58,6 @@ Formato: data — decisão — motivo.
 - 2026-12-22 — O mesmo ativo em mais de uma conta mostra a conta na linha — sem isso, as linhas ficam idênticas.
 - 2026-12-22 — `agentRules: false` e `experimental.agentUpgrade: false` no next.config.ts — por padrão, o `next dev` do Next 16.5 acrescenta instruções próprias ao AGENTS.md a cada início, e esse arquivo só muda a pedido do usuário.
 - 2026-12-22 — Formulários com campos digitados enviam por `onSubmit` + `startTransition`, não por `<form action>` — o React 19 limpa os campos quando a action termina, mesmo com erro.
+- 2026-12-22 — A 001f vira uma base sem telas (001f), que não depende da 001e, e três tasks de tela em paralelo: 001g (Ativo e Movimentações), 001h (Conexões) e 001i (Lançamentos) — em fila, cada tela esperaria a anterior sem precisar dela.
+- 2026-12-22 — Um arquivo de queries por área (src/lib/db/<área>-queries.ts) e componentes de uma tela só na pasta da rota; src/components e queries.ts guardam o que mais de uma tela usa — eram esses os arquivos que tasks paralelas disputavam.
+- 2026-12-22 — A revisão final da spec 001 (seção 13) é do Claude Code, com as três telas na main — nenhuma task paralela vê o conjunto pronto.

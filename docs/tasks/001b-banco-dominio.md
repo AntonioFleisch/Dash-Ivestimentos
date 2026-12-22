@@ -102,7 +102,7 @@ Nenhuma migration roda automaticamente.
 
 ### Helper de teste — tests/helpers/db.ts
 - `export async function createTestDb(): Promise<Db>` — PGlite em memória + drizzle-orm/pglite + aplica TODAS as migrations de drizzle/ (inclusive a de dados de referência) com o migrator do PGlite.
-- Usado por 001b, 001d, 001e e 001f. Sem rede, sem DATABASE_URL.
+- Usado por 001b e por 001d–001i. Sem rede, sem DATABASE_URL.
 
 ### Domínio — src/lib/domain (puro: sem banco, sem `server-only`, sem Date.now() implícito, sem I/O)
 Todos os valores financeiros entram e saem como `DecimalString` (string decimal canônica, ex.: "1234.5"); internamente, `Decimal` de decimal.ts.
@@ -260,7 +260,7 @@ export function patrimonyVariation(inicio: { patrimonio: DecimalString | null; p
 - Arredondamento ROUND_HALF_UP só aqui.
 
 ## Fora de escopo
-- Conectores, seed, dados demo, queries de leitura, Server Actions, telas (001d–001f).
+- Conectores, seed, dados demo, queries de leitura, Server Actions, telas (001d–001i).
 - Autenticação (001c).
 - Rentabilidade, TWR/MWR, precificação de renda fixa, câmbio, reconciliação.
 - Alterar package.json, configs de lint/Vitest/TS (se faltar algo, pare e reporte).
