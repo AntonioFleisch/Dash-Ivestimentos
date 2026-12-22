@@ -22,6 +22,7 @@
 
 ## Robustez da avaliação
 - `cashEffect` lança erro em aporte ou resgate ligado a ativo que não é renda fixa, e o erro derruba a avaliação da carteira inteira. A 001d impede esse estado nos lançamentos manuais; antes do primeiro conector real, trocar o erro por um alerta que afete só a conta envolvida.
+- `pickPrice` percorre todos os preços a cada posição e data. Medido em 2026-12-22 com 5 anos, 30 ativos e 37.500 preços: cerca de 1 s para calcular o período "Tudo" (0,3 s sem preços). Antes de ligar um provedor de preços real, agrupar os preços por ativo.
 
 ## Segurança
 - Rate limiting persistente de login; backup e recuperação do banco; auditoria de alterações; revisão periódica de segredos.

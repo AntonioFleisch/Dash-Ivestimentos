@@ -53,3 +53,8 @@ Formato: data — decisão — motivo.
 - 2026-12-22 — Número digitado em formato ambíguo é recusado: sem vírgula, com um único ponto, 1 a 3 dígitos antes (o primeiro diferente de zero) e exatamente 3 depois ("1.234", "10.000") — pode ser milhar ou decimal, e aceitar gravaria um valor mil vezes menor sem aviso. "0.125", "1234.56", "1.234,56" e "10000" continuam aceitos.
 - 2026-12-22 — `@base-ui/react` entra na 001e, como exceção à regra de instalar todas as dependências na 001a — os componentes do shadcn (estilo base-nova) o importam e o CLI não o instala; a 001e roda sozinha, então não disputa package.json.
 - 2026-12-22 — Gráficos usam o Recharts direto, sem o componente `chart` do shadcn — ele troca o recharts 3.11.3 pelo 3.8.0.
+- 2026-12-22 — Patrimônio de uma data em que há posições e nenhuma tem valor é desconhecido, nunca zero — vale para o total, a variação e o gráfico.
+- 2026-12-22 — Grupos, linhas e fatias em ordem fixa (maior valor primeiro, sem avaliação no fim, empate por nome e conta) — as consultas não têm ordenação, e salvar um registro sem mudar nada embaralhava a tela.
+- 2026-12-22 — O mesmo ativo em mais de uma conta mostra a conta na linha — sem isso, as linhas ficam idênticas.
+- 2026-12-22 — `agentRules: false` e `experimental.agentUpgrade: false` no next.config.ts — por padrão, o `next dev` do Next 16.5 acrescenta instruções próprias ao AGENTS.md a cada início, e esse arquivo só muda a pedido do usuário.
+- 2026-12-22 — Formulários com campos digitados enviam por `onSubmit` + `startTransition`, não por `<form action>` — o React 19 limpa os campos quando a action termina, mesmo com erro.
