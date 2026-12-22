@@ -3,7 +3,7 @@ import Link from "next/link";
 import { formatBRL, formatDate, formatPercent } from "@/lib/domain/format";
 import { portfolioShare } from "@/lib/domain/filters";
 import type { PortfolioValuation, PositionValuation } from "@/lib/domain/valuation";
-import type { PortfolioId } from "@/lib/domain/types";
+import type { Account, PortfolioId } from "@/lib/domain/types";
 
 export { label } from "./labels";
 
@@ -18,8 +18,9 @@ export function PageHeader({ title, date }: { title: string; date: string }) {
   );
 }
 
-export function Sources() {
-  return <p className="text-xs leading-5 text-muted-foreground">Preços: simulado · Renda fixa: saldos informados · Saldo em conta: calculado pelas movimentações</p>;
+export function Sources({ portfolio }: { portfolio: PortfolioId }) {
+  const prices = portfolio === "demo" ? "Preços: simulado" : "Preços de mercado: ainda sem fonte";
+  return <p className="text-xs leading-5 text-muted-foreground">{prices} · Renda fixa: saldos informados · Saldo em conta: calculado pelas movimentações</p>;
 }
 
 export function PartialNotice({ valuation }: { valuation: PortfolioValuation }) {
@@ -42,10 +43,26 @@ export function EmptyPortfolio({ portfolio }: { portfolio: PortfolioId }) {
   );
 }
 
-export function PositionName({ position }: { position: PositionValuation }) {
-  return position.assetId
-    ? <Link prefetch={false} className="font-medium hover:text-primary hover:underline" href={"/ativos/" + position.assetId}>{position.nome}</Link>
-    : <span className="font-medium">{position.nome}</span>;
+export function accountDescriptions(valuation: PortfolioValuation, accounts: Account[]) {
+  const descriptions = new Map(accounts.map((a) => [a.id, a.descricao]));
+  const firstAccount = new Map<string, string>();
+  const multiple = new Set<string>();
+  for (const { assetId, accountId } of valuation.posicoes) {
+    if (!assetId) continue;
+    if (!firstAccount.has(assetId)) firstAccount.set(assetId, accountId);
+    else if (firstAccount.get(assetId) !== accountId) multiple.add(assetId);
+  }
+  return (p: PositionValuation) => p.assetId && multiple.has(p.assetId) ? descriptions.get(p.accountId) : undefined;
+}
+
+export function PositionName({ position, account }: { position: PositionValuation; account?: string }) {
+  if (!position.assetId) return <span className="font-medium">{position.nome}</span>;
+  return (
+    <>
+      <Link prefetch={false} className="font-medium hover:text-primary hover:underline" href={"/ativos/" + position.assetId}>{position.nome}</Link>
+      {account && <span className="block text-xs text-muted-foreground">{account}</span>}
+    </>
+  );
 }
 
 export function shareLabel(value: string | null, total: string) {

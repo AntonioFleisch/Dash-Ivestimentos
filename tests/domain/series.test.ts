@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { axisTicks, firstDataDate, seriesDates, variationBetween } from "@/lib/domain/series";
-import { dataset, day, deposit, snapshot } from "./fixtures";
+import { axisTicks, firstDataDate, patrimonyPoint, seriesDates, variationBetween } from "@/lib/domain/series";
+import { buy, dataset, day, deposit, snapshot } from "./fixtures";
 
 it("preserva a precisão das marcas no eixo entre os extremos", () => {
   expect(axisTicks([{ patrimonio: "1.1" }, { patrimonio: "0.1" }])).toEqual(["0.1", "0.35", "0.6", "0.85", "1.1"]);
@@ -30,4 +30,27 @@ it("trata o período anterior ao primeiro saldo ou movimentação como desconhec
   expect(firstDataDate(dataset())).toBeNull();
   expect(variationBetween(ds, "2025-11-30", day)).toMatchObject({ diferenca: null, percentual: null });
   expect(variationBetween(ds, "2025-12-01", day)).toMatchObject({ diferenca: "100", percentual: "100" });
+});
+
+it("deixa uma lacuna quando nenhuma posição tem avaliação, inclusive nas duas pontas da variação", () => {
+  const purchase = { ...buy, data: "2026-01-02" };
+  const ds = dataset([deposit, purchase, { ...deposit, id: "extra", data: "2026-01-03" }]);
+  ds.prices = [];
+  const points = [day, purchase.data, "2026-01-03"].map((date) => patrimonyPoint(ds, date));
+  expect(points.map((p) => p.patrimonio)).toEqual(["100", null, "100"]);
+  expect(axisTicks(points)).toEqual(["100"]);
+  expect(axisTicks([points[1]!])).toEqual([]);
+  expect(variationBetween(ds, day, purchase.data)).toMatchObject({
+    diferenca: null, percentual: null, parcialFim: true,
+  });
+  expect(variationBetween(ds, purchase.data, "2026-01-03")).toMatchObject({
+    diferenca: null, percentual: null, parcialInicio: true,
+  });
+});
+
+it("mantém zero confirmado depois de um resgate que encerra a posição", () => {
+  const end = "2026-01-02";
+  const ds = dataset([deposit, { ...deposit, id: "withdraw", data: end, tipo: "resgate" }]);
+  expect(patrimonyPoint(ds, end)).toEqual({ data: end, patrimonio: "0", parcial: false });
+  expect(variationBetween(ds, day, end)).toMatchObject({ diferenca: "-100", percentual: "-100" });
 });

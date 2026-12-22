@@ -1,15 +1,24 @@
 import { addMonths, endOfMonth } from "./dates";
 import { dec, toDecimalString } from "./decimal";
 import type { IsoDate, PortfolioDataset } from "./types";
-import { valuePortfolio } from "./valuation";
+import { valuePortfolio, type PortfolioValuation } from "./valuation";
 import { patrimonyVariation } from "./variation";
 
 export type SeriesRange = "1M" | "6M" | "12M" | "TUDO";
 
+export function assessedPatrimony({ posicoes, patrimonio }: PortfolioValuation) {
+  return posicoes.length > 0 && posicoes.every((p) => p.valor === null) ? null : patrimonio;
+}
+
+export function patrimonyPoint(ds: PortfolioDataset, data: IsoDate) {
+  const valuation = valuePortfolio(ds, data);
+  return { data, patrimonio: assessedPatrimony(valuation), parcial: valuation.parcial };
+}
+
 // Mantém as marcas do eixo em decimal até o desenho do gráfico.
-export function axisTicks(points: { patrimonio: string }[]): string[] {
-  if (!points.length) return [];
-  const amounts = points.map((p) => dec(p.patrimonio)).sort((a, b) => a.cmp(b));
+export function axisTicks(points: { patrimonio: string | null }[]): string[] {
+  const amounts = points.flatMap((p) => p.patrimonio === null ? [] : [dec(p.patrimonio)]).sort((a, b) => a.cmp(b));
+  if (!amounts.length) return [];
   const min = amounts[0]!;
   const max = amounts[amounts.length - 1]!;
   if (min.eq(max)) return [toDecimalString(min)];
@@ -45,7 +54,7 @@ export function firstDataDate(ds: PortfolioDataset): IsoDate | null {
 export function variationBetween(ds: PortfolioDataset, start: IsoDate, end: IsoDate) {
   const first = firstDataDate(ds);
   const endpoint = (date: IsoDate) => first && date >= first
-    ? valuePortfolio(ds, date)
+    ? patrimonyPoint(ds, date)
     : { patrimonio: null, parcial: false };
   return patrimonyVariation(endpoint(start), endpoint(end));
 }

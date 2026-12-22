@@ -1,5 +1,5 @@
 import { CircleAlert, Clock3 } from "lucide-react";
-import { isFixedIncomeClass } from "@/lib/domain/classification";
+import { isFixedIncomeClass, isMarketClass } from "@/lib/domain/classification";
 import { formatBRL, formatDate, formatQuantity } from "@/lib/domain/format";
 import type { Alert, PositionValuation } from "@/lib/domain/valuation";
 import { label, PositionName, positionValue, shareLabel } from "./portfolio";
@@ -15,9 +15,16 @@ function alertMessage(alert: Alert) {
   }
 }
 
-const notApplicable = <span className="relative text-muted-foreground" title="Não aplicável">—<span className="sr-only">Não aplicável</span></span>;
+function dash(reason: string) {
+  return <span className="relative text-muted-foreground" title={reason}>—<span className="sr-only">{reason}</span></span>;
+}
 
-export function PositionRow({ p, custodian, total }: { p: PositionValuation; custodian: string; total: string }) {
+const notApplicable = dash("Não aplicável");
+const notCalculable = dash("Não calculável");
+
+export function PositionRow({ p, custodian, total, account }: {
+  p: PositionValuation; custodian: string; total: string; account?: string;
+}) {
   const cash = p.tipo === "caixa";
   const fixed = isFixedIncomeClass(p.classificacao.classe);
   const reference = fixed ? p.valor : p.precoUnitario;
@@ -26,7 +33,7 @@ export function PositionRow({ p, custodian, total }: { p: PositionValuation; cus
   return (
     <tr>
       <td className="min-w-48 max-w-72 text-left whitespace-normal">
-        <PositionName position={p} />
+        <PositionName position={p} account={account} />
         {p.alertas.filter((a) => a.tipo !== "desatualizado").map((a, i) =>
           <p key={i} className="warning mt-1"><CircleAlert size={14} />{alertMessage(a)}</p>)}
         {p.status === "nao_avaliada_brl" && <p className="warning">Sem conversão para BRL</p>}
@@ -36,7 +43,10 @@ export function PositionRow({ p, custodian, total }: { p: PositionValuation; cus
         {custodian !== group && <span className="block text-xs text-muted-foreground">Custódia · {custodian}</span>}
       </td>
       <td>{p.quantidade !== null ? formatQuantity(p.quantidade) : cash || fixed ? notApplicable : "Indisponível"}</td>
-      <td title="Não é custo fiscal">{p.precoMedio !== null && p.moeda === "BRL" ? formatBRL(p.precoMedio) : notApplicable}</td>
+      <td title="Não é custo fiscal">
+        {p.precoMedio !== null && p.moeda === "BRL" ? formatBRL(p.precoMedio)
+          : isMarketClass(p.classificacao.classe) ? notCalculable : notApplicable}
+      </td>
       <td>
         {cash ? notApplicable : positionValue(p.status === "nao_avaliada_brl" ? null : reference)}
         {!cash && p.dataValor && !stale && <span className="block text-xs text-muted-foreground">{formatDate(p.dataValor)}</span>}

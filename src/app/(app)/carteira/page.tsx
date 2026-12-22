@@ -1,11 +1,12 @@
 import { Info } from "lucide-react";
 import { DimensionSelect } from "@/components/dimension-select";
-import { EmptyPortfolio, label, PageHeader, PartialNotice, positionValue, rowId, shareLabel, Sources } from "@/components/portfolio";
+import { accountDescriptions, EmptyPortfolio, label, PageHeader, PartialNotice, positionValue, rowId, shareLabel, Sources } from "@/components/portfolio";
 import { PositionFilterBar } from "@/components/position-filters";
 import { PositionRow } from "@/components/position-row";
 import { getDb } from "@/lib/db/client";
 import { getPortfolioDataset } from "@/lib/db/queries";
 import { applyFilters, dimensions, groupPositions, parseFilters, type SearchParams } from "@/lib/domain/filters";
+import { assessedPatrimony } from "@/lib/domain/series";
 import { valuePortfolio } from "@/lib/domain/valuation";
 import { defaultReferenceDate } from "@/lib/portfolio";
 import { getSelectedPortfolio } from "@/lib/portfolio-selection";
@@ -20,8 +21,9 @@ export default async function Portfolio({ searchParams }: { searchParams: Promis
   const dimension = dimensions.find((key) => key === params.agrupar) ?? "classe";
   const filtered = applyFilters(all, filters);
   const accounts = new Map(ds.accounts.map((a) => [a.id, a]));
+  const description = accountDescriptions(all, ds.accounts);
   const groups = groupPositions(filtered, dimension);
-  const total = filtered.posicoes.some((p) => p.valor !== null) ? filtered.patrimonio : null;
+  const total = assessedPatrimony(filtered);
 
   return (
     <>
@@ -57,7 +59,7 @@ export default async function Portfolio({ searchParams }: { searchParams: Promis
                         <td className="font-bold">{positionValue(subtotal)}{partial && <span className="block text-xs">Subtotal parcial</span>}</td>
                         <td>{shareLabel(subtotal, all.patrimonio)}</td>
                       </tr>
-                      {rows.map((p) => <PositionRow key={rowId(p)} p={p} total={all.patrimonio}
+                      {rows.map((p) => <PositionRow key={rowId(p)} p={p} total={all.patrimonio} account={description(p)}
                         custodian={accounts.get(p.accountId)?.custodiante || label(p.institutionId)} />)}
                     </tbody>
                   ))}
@@ -66,7 +68,7 @@ export default async function Portfolio({ searchParams }: { searchParams: Promis
             )}
             <div className="space-y-1 border-t p-4 text-xs text-muted-foreground">
               <p>Percentuais sobre o patrimônio avaliado da carteira inteira. O preço médio não é custo fiscal.</p>
-              <Sources />
+              <Sources portfolio={portfolio} />
             </div>
           </section>
         </>

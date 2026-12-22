@@ -3,11 +3,11 @@
 import { Area, AreaChart, CartesianGrid, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatBRL, formatDate, formatPercent } from "@/lib/domain/format";
 
-type Point = { date: string; amount: string; status: string };
+type Point = { date: string; amount: string | null; status: string };
 type Slice = { name: string; amount: string; percent: string; fill: string };
 
 export function HistoryChart({ points, ticks }: { points: Point[]; ticks: string[] }) {
-  const data = points.map((p) => ({ ...p, y: Number(p.amount) }));
+  const data = points.map((p) => ({ ...p, y: p.amount === null ? null : Number(p.amount) }));
   const axis = new Map(ticks.map((s) => [Number(s), formatBRL(s)]));
   const partial = points.some((p) => p.status);
   const showYear = points[0]?.date.slice(0, 4) !== points.at(-1)?.date.slice(0, 4);
@@ -29,7 +29,7 @@ export function HistoryChart({ points, ticks }: { points: Point[]; ticks: string
               domain={["dataMin", "dataMax"]} width="auto" tickMargin={8} stroke="currentColor" axisLine={false} tickLine={false} />
             <Tooltip cursor={{ stroke: "var(--muted-foreground)" }} content={({ payload }) => {
               const point: Point | undefined = payload[0]?.payload;
-              return point ? (
+              return point && point.amount !== null ? (
                 <div className="rounded-lg border bg-card px-3 py-2 text-xs shadow-md">
                   {formatDate(point.date)}
                   <strong className="block text-sm text-foreground">{formatBRL(point.amount)}</strong>
@@ -38,10 +38,14 @@ export function HistoryChart({ points, ticks }: { points: Point[]; ticks: string
               ) : null;
             }} />
             <Area dataKey="y" name="Patrimônio" type="linear" stroke="var(--series)" strokeWidth={2.5}
-              fill="url(#history)" isAnimationActive={false} dot={({ cx, cy, payload }: { cx?: number; cy?: number; payload: Point }) =>
-                <circle key={payload.date} cx={cx} cy={cy} r={payload.status || data.length === 1 ? 4 : 0}
-                  stroke="var(--card)" fill={payload.status ? "var(--partial)" : "var(--series)"} />
-              } />
+              fill="url(#history)" isAnimationActive={false} connectNulls={false}
+              dot={({ cx, cy, payload, index }) => {
+                if (payload.amount === null || cy == null) return null;
+                const isolated = data[index - 1]?.y == null && data[index + 1]?.y == null;
+                if (!payload.status && !isolated) return null;
+                return <circle key={payload.date} cx={cx} cy={cy} r={4}
+                  stroke="var(--card)" fill={payload.status ? "var(--partial)" : "var(--series)"} />;
+              }} />
           </AreaChart>
         </ResponsiveContainer>
       </div>

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { applyFilters, filtersToSearchParams, groupPositions, largestPositions, parseFilters, portfolioShare } from "@/lib/domain/filters";
+import { applyFilters, filtersToSearchParams, groupPositions, largestPositions, parseFilters, portfolioShare, sortedAllocation } from "@/lib/domain/filters";
 import { valuePortfolio } from "@/lib/domain/valuation";
 import { dec } from "@/lib/domain/decimal";
 import { bond, buy, dataset, day, deposit, snapshot } from "./fixtures";
@@ -44,4 +44,34 @@ it("combina dimensões e recompõe totais, parciais e subtotais sem avaliar o de
   expect(portfolioShare("0", "80")).toBe("0");
   expect(portfolioShare(null, "80")).toBeNull();
   expect(portfolioShare("0", "0")).toBeNull();
+});
+
+it("ordena linhas, grupos, maiores posições e fatias independentemente da ordem de consulta", () => {
+  const stock = portfolio.posicoes.find((p) => p.classificacao.classe === "acao")!;
+  const treasury = portfolio.posicoes.find((p) => p.classificacao.classe === "tesouro")!;
+  const cash = portfolio.posicoes.find((p) => p.tipo === "caixa")!;
+  const rows = [
+    { ...stock, nome: "Zeta", valor: "40" },
+    { ...stock, nome: "Ágata", accountId: "b", valor: "40" },
+    { ...stock, nome: "Ágata", accountId: "a", valor: "40" },
+    { ...stock, nome: "Delta", valor: null },
+    { ...stock, nome: "Beta", valor: "80" },
+    { ...treasury, valor: "200" },
+    { ...cash, valor: "9" },
+    { ...stock, classificacao: { ...stock.classificacao, classe: "fii" as const }, valor: null },
+  ];
+  const original = { ...portfolio, posicoes: rows };
+  const reversed = { ...portfolio, posicoes: [...rows].reverse() };
+  const groups = groupPositions(original, "classe");
+  expect(groupPositions(reversed, "classe")).toEqual(groups);
+  expect(applyFilters(reversed, {})).toEqual(applyFilters(original, {}));
+  expect(largestPositions(reversed)).toEqual(largestPositions(original));
+  expect(groups.map((g) => g.key)).toEqual(["acao", "tesouro", "caixa", "fii"]);
+  expect(groups[0]!.rows.map((p) => [p.nome, p.accountId])).toEqual([
+    ["Beta", "a"], ["Ágata", "a"], ["Ágata", "b"], ["Zeta", "a"], ["Delta", "a"],
+  ]);
+  const allocation = sortedAllocation(original, "classe");
+  expect(sortedAllocation(reversed, "classe")).toEqual(allocation);
+  expect(allocation.fatias.map((s) => s.chave)).toEqual(["acao", "tesouro", "caixa"]);
+  expect(original.posicoes[0]!.nome).toBe("Zeta");
 });
