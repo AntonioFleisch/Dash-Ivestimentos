@@ -25,6 +25,8 @@ Entregar a casca navegável do app (layout, navegação, tema claro/escuro, sele
 - src/app/(app)/actions.ts (criar — `selectPortfolio`)
 - src/app/(app)/page.tsx (criar — Visão geral)
 - src/app/(app)/loading.tsx, src/app/(app)/error.tsx (criar)
+- src/app/error.tsx (criar — mesma mensagem, para falhas fora da página: layout, seletor de carteira, sessão expirada)
+- next.config.ts (alterar — só `agentRules: false` e `experimental: { agentUpgrade: false }`)
 - src/app/(app)/carteira/page.tsx (criar)
 - src/app/(app)/instituicoes/page.tsx (criar)
 - src/lib/portfolio-selection.ts (criar)
@@ -88,18 +90,21 @@ Variação "no mês": de `endOfMonth(mês anterior)` até refDate. "Em 12 meses"
 
 ### Telas
 **Visão geral**
-- Patrimônio total (número grande), data de referência e fontes ("Preços: simulado · Renda fixa: saldos informados · Saldo em conta: calculado pelas movimentações"), aviso de patrimônio parcial quando `parcial` (quantas posições sem avaliação).
+- Patrimônio total (número grande), data de referência e fontes ("Preços: simulado · Renda fixa: saldos informados · Saldo em conta: calculado pelas movimentações"; na Pessoal, a primeira parte é "Preços de mercado: ainda sem fonte"), aviso de patrimônio parcial quando `parcial` (quantas posições sem avaliação).
 - Variação patrimonial no mês e em 12 meses (R$ e %), com o rótulo literal "Inclui aportes e resgates. Não representa rentabilidade." Percentual indisponível mostra "Indisponível" com explicação curta. Sinal indicado por texto/ícone (+/−), não só cor.
+- Data em que há posições e nenhuma tem valor: patrimônio desconhecido, nunca zero. A variação mostra "Indisponível" com o motivo certo, sem "R$ 0,00", e o gráfico não desenha linha nem marcador nessa data.
 - Card "Rentabilidade — em breve", sem número.
 - Evolução do patrimônio (Recharts, linha/área) com seletor 1M/6M/12M/Tudo (search param `periodo`), eixo em R$, tooltip formatado em pt-BR, pontos parciais marcados.
-- Alocação em rosca com seletor de dimensão (natureza, classe, exposição, agrupamento, indexador; search param `alocacao`), legenda com % e valor; nota "Considera só a parcela avaliada" quando `coberturaParcial`.
+- Alocação em rosca com seletor de dimensão (natureza, classe, exposição, agrupamento, indexador; search param `alocacao`), legenda com % e valor; nota "Considera só a parcela avaliada" quando `coberturaParcial`. Fatias e legenda na mesma ordem, da maior para a menor.
 - Maiores posições: top 5 por valor (nome, agrupamento, valor, % da carteira), link para /ativos/[id].
 - Estado vazio (carteira pessoal sem dados): mensagem e link para Lançamentos.
 
 **Carteira**
 - Filtros: natureza, classe, exposição, agrupamento, indexador (search params; combináveis). Agrupar por qualquer uma das dimensões (search param `agrupar`), com subtotal por grupo.
 - Posições de caixa aparecem como linhas "Saldo em conta — <conta>" (classe Caixa, sem link, quantidade e preço não aplicáveis); caixa negativo mostra "Sem avaliação" com o alerta "Saldo calculado negativo — faltam movimentações de depósito".
-- Colunas: Ativo (nome, link), Classe, Instituição (agrupamento de exibição; custodiante em texto secundário quando diferente), Quantidade, Preço médio ("—" quando não calculável, com dica "Não é custo fiscal"), Preço atual ou valor de referência (com data), Valor da posição, % da carteira (sobre a base avaliada).
+- Ordem fixa, que não depende da ordem do banco: grupos e linhas do maior valor para o menor, sem avaliação no fim; empate entre grupos pela ordem de `filterValues`, entre linhas por nome (pt-BR) e depois por conta.
+- O mesmo ativo em mais de uma conta mostra a descrição da conta em texto secundário (aqui e em Maiores posições); sem isso, as linhas ficam idênticas.
+- Colunas: Ativo (nome, link), Classe, Instituição (agrupamento de exibição; custodiante em texto secundário quando diferente), Quantidade, Preço médio ("—" quando não calculável, com dica "Não é custo fiscal"; o texto de apoio é "Não calculável" em ativo de mercado e "Não aplicável" em renda fixa e caixa), Preço atual ou valor de referência (com data), Valor da posição, % da carteira (sobre a base avaliada).
 - Estados por célula: zero confirmado ("R$ 0,00"); sem avaliação ("Sem avaliação"); não aplicável (vazio discreto); desatualizado (valor + selo "Desatualizado · dd/mm/aaaa" com ícone).
 - Alertas da posição (divergência, quantidade negativa) visíveis na linha.
 
@@ -113,7 +118,9 @@ Variação "no mês": de `endOfMonth(mês anterior)` até refDate. "Em 12 meses"
 - Desktop primeiro; funcional em 375 px (tabela com rolagem horizontal).
 - Componentes do shadcn: adicionar antes a dependência `@base-ui/react` na versão exata `1.10.0`.
 - Gráficos: Recharts direto, na versão que já está no projeto. Não adicionar o componente `chart` do shadcn: ele troca o recharts 3.11.3 pelo 3.8.0.
-- `loading.tsx` com esqueletos; `error.tsx` com mensagem genérica, sem detalhes do erro.
+- `loading.tsx` com esqueletos; `error.tsx` com mensagem genérica, sem detalhes do erro. O botão "Tentar novamente" usa `retry`, que busca os dados de novo; `reset` só redesenha o erro.
+- Cores da alocação, nesta ordem (contraste ≥ 3:1 nos dois temas; as 5 primeiras se distinguem entre si também para daltônicos): #27a095, #b35345, #1a74b4, #a38b10, #9781d8, #469266, #8e609c, #5c7b16, #b875be, #9f7014, #278fcb, #b05b77.
+- Os seletores de dimensão mostram a escolha na hora, sem esperar a navegação.
 - Conversão para `number` só dentro de componentes de gráfico, só para desenho; rótulos e tooltips usam as funções de format.ts sobre a string original.
 
 ### Dados e cache
@@ -135,12 +142,16 @@ Variação "no mês": de `endOfMonth(mês anterior)` até refDate. "Em 12 meses"
 - [ ] Carteira pessoal vazia mostra estados vazios, sem erro e sem divisão por zero.
 - [ ] Tema claro/escuro funciona e persiste; sem erros no console nos fluxos principais (descrever verificação manual no PR).
 - [ ] Estados zero / sem avaliação / não aplicável / desatualizado visualmente distintos e com texto, não só cor.
+- [ ] Quando o banco volta, "Tentar novamente" recupera a tela sem recarregar a página; falha fora da página mostra a mesma mensagem em português.
+- [ ] Carteira só com posições sem avaliação não mostra "R$ 0,00" na variação nem no gráfico.
+- [ ] Salvar um registro sem mudar nada não altera a ordem de grupos, linhas e fatias.
+- [ ] `pnpm dev` não altera o AGENTS.md.
 - [ ] Em package.json, só `@base-ui/react` foi adicionada; o recharts continua em 3.11.3.
 - [ ] `pnpm lint; pnpm typecheck; pnpm test; pnpm build` passam.
 
 ## Testes obrigatórios
-- tests/domain/filters.test.ts: parse/serialize ida e volta; valores desconhecidos ignorados; `applyFilters` mantém soma dos agrupamentos = patrimônio filtrado; Tesouro filtrado por `agrupamento=tesouro_direto`; `classe=caixa` retorna só as posições de saldo em conta.
-- tests/domain/series.test.ts: datas de 1M diárias; 6M com fins de mês + refDate; nunca antes da primeira data; `variationBetween` com início antes dos dados → percentual null.
+- tests/domain/filters.test.ts: parse/serialize ida e volta; valores desconhecidos ignorados; `applyFilters` mantém soma dos agrupamentos = patrimônio filtrado; Tesouro filtrado por `agrupamento=tesouro_direto`; `classe=caixa` retorna só as posições de saldo em conta; posições em outra ordem na entrada dão os mesmos grupos, linhas e fatias, na mesma ordem.
+- tests/domain/series.test.ts: datas de 1M diárias; 6M com fins de mês + refDate; nunca antes da primeira data; `variationBetween` com início antes dos dados → percentual null; data com posições e nenhuma avaliada → diferença e percentual null, e ponto do gráfico sem valor.
 - tests/app/select-portfolio.test.ts: sem sessão (mock de requireSession rejeitando) → rejeita e não grava cookie; valor inválido → não grava; válido → grava com atributos corretos.
 - tests/app/portfolio-selection.test.ts (PGlite + mocks de cookies e requireSession): cookie válido → ele; cookie ausente/inválido com pessoal vazia → 'demo'; com uma conta na pessoal → 'pessoal'.
 - tests/app/consistency.test.ts (PGlite + seed demo via `replaceDemoPortfolio`): patrimônio da Visão geral = soma de `porAgrupamento` = soma das linhas da Carteira, usando as mesmas funções que as páginas usam.
