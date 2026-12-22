@@ -1,0 +1,1104 @@
+{
+  "id": "5095c7d5-9e12-4598-b06c-394942efc9f4",
+  "prevId": "00000000-0000-0000-0000-000000000000",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.accounts": {
+      "name": "accounts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "portfolio_id": {
+          "name": "portfolio_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "institution_id": {
+          "name": "institution_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "connector_id": {
+          "name": "connector_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "custodiante": {
+          "name": "custodiante",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "descricao": {
+          "name": "descricao",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "accounts_portfolio_id_portfolios_id_fk": {
+          "name": "accounts_portfolio_id_portfolios_id_fk",
+          "tableFrom": "accounts",
+          "tableTo": "portfolios",
+          "columnsFrom": [
+            "portfolio_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "accounts_institution_id_institutions_id_fk": {
+          "name": "accounts_institution_id_institutions_id_fk",
+          "tableFrom": "accounts",
+          "tableTo": "institutions",
+          "columnsFrom": [
+            "institution_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "accounts_connector_id_connectors_id_fk": {
+          "name": "accounts_connector_id_connectors_id_fk",
+          "tableFrom": "accounts",
+          "tableTo": "connectors",
+          "columnsFrom": [
+            "connector_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "accounts_portfolio_id_id_unique": {
+          "name": "accounts_portfolio_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "portfolio_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.assets": {
+      "name": "assets",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "portfolio_id": {
+          "name": "portfolio_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "connector_id": {
+          "name": "connector_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ticker": {
+          "name": "ticker",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mercado": {
+          "name": "mercado",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "isin": {
+          "name": "isin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "emissor": {
+          "name": "emissor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "vencimento": {
+          "name": "vencimento",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "natureza": {
+          "name": "natureza",
+          "type": "natureza",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "exposicao": {
+          "name": "exposicao",
+          "type": "exposicao",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "classe": {
+          "name": "classe",
+          "type": "classe",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "indexador": {
+          "name": "indexador",
+          "type": "indexador",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "taxa_contratada": {
+          "name": "taxa_contratada",
+          "type": "numeric(12, 6)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "percentual_indexador": {
+          "name": "percentual_indexador",
+          "type": "numeric(12, 6)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "spread": {
+          "name": "spread",
+          "type": "numeric(12, 6)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "moeda": {
+          "name": "moeda",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "source_id": {
+          "name": "source_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "assets_portfolio_id_portfolios_id_fk": {
+          "name": "assets_portfolio_id_portfolios_id_fk",
+          "tableFrom": "assets",
+          "tableTo": "portfolios",
+          "columnsFrom": [
+            "portfolio_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "assets_connector_id_connectors_id_fk": {
+          "name": "assets_connector_id_connectors_id_fk",
+          "tableFrom": "assets",
+          "tableTo": "connectors",
+          "columnsFrom": [
+            "connector_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "assets_portfolio_id_id_unique": {
+          "name": "assets_portfolio_id_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "portfolio_id",
+            "id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "assets_indexador_rf": {
+          "name": "assets_indexador_rf",
+          "value": "\"assets\".\"natureza\" = 'renda_fixa' OR \"assets\".\"indexador\" IS NULL"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.connectors": {
+      "name": "connectors",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "connector_tipo",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "connectors_tipo_unique": {
+          "name": "connectors_tipo_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "tipo"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.indices": {
+      "name": "indices",
+      "schema": "",
+      "columns": {
+        "codigo": {
+          "name": "codigo",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "valor": {
+          "name": "valor",
+          "type": "numeric(28, 10)",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "indices_codigo_data_pk": {
+          "name": "indices_codigo_data_pk",
+          "columns": [
+            "codigo",
+            "data"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.institutions": {
+      "name": "institutions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "nome": {
+          "name": "nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cor": {
+          "name": "cor",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.portfolios": {
+      "name": "portfolios",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "portfolio_tipo",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "portfolios_tipo_unique": {
+          "name": "portfolios_tipo_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "tipo"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.position_snapshots": {
+      "name": "position_snapshots",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "portfolio_id": {
+          "name": "portfolio_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "asset_id": {
+          "name": "asset_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quantidade": {
+          "name": "quantidade",
+          "type": "numeric(38, 18)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "saldo_informado": {
+          "name": "saldo_informado",
+          "type": "numeric(28, 10)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "connector_id": {
+          "name": "connector_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "position_snapshots_portfolio_data": {
+          "name": "position_snapshots_portfolio_data",
+          "columns": [
+            {
+              "expression": "portfolio_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "data",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "position_snapshots_connector_id_connectors_id_fk": {
+          "name": "position_snapshots_connector_id_connectors_id_fk",
+          "tableFrom": "position_snapshots",
+          "tableTo": "connectors",
+          "columnsFrom": [
+            "connector_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "position_snapshots_portfolio_id_account_id_accounts_portfolio_id_id_fk": {
+          "name": "position_snapshots_portfolio_id_account_id_accounts_portfolio_id_id_fk",
+          "tableFrom": "position_snapshots",
+          "tableTo": "accounts",
+          "columnsFrom": [
+            "portfolio_id",
+            "account_id"
+          ],
+          "columnsTo": [
+            "portfolio_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "position_snapshots_portfolio_id_asset_id_assets_portfolio_id_id_fk": {
+          "name": "position_snapshots_portfolio_id_asset_id_assets_portfolio_id_id_fk",
+          "tableFrom": "position_snapshots",
+          "tableTo": "assets",
+          "columnsFrom": [
+            "portfolio_id",
+            "asset_id"
+          ],
+          "columnsTo": [
+            "portfolio_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "position_snapshots_account_id_asset_id_data_connector_id_unique": {
+          "name": "position_snapshots_account_id_asset_id_data_connector_id_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "account_id",
+            "asset_id",
+            "data",
+            "connector_id"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "snapshots_conteudo": {
+          "name": "snapshots_conteudo",
+          "value": "\"position_snapshots\".\"quantidade\" IS NOT NULL OR \"position_snapshots\".\"saldo_informado\" IS NOT NULL"
+        },
+        "snapshots_quantidade": {
+          "name": "snapshots_quantidade",
+          "value": "\"position_snapshots\".\"quantidade\" >= 0"
+        },
+        "snapshots_saldo": {
+          "name": "snapshots_saldo",
+          "value": "\"position_snapshots\".\"saldo_informado\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.prices": {
+      "name": "prices",
+      "schema": "",
+      "columns": {
+        "asset_id": {
+          "name": "asset_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "valor": {
+          "name": "valor",
+          "type": "numeric(28, 10)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "moeda": {
+          "name": "moeda",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fonte": {
+          "name": "fonte",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "prices_asset_data": {
+          "name": "prices_asset_data",
+          "columns": [
+            {
+              "expression": "asset_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "data",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "prices_asset_id_assets_id_fk": {
+          "name": "prices_asset_id_assets_id_fk",
+          "tableFrom": "prices",
+          "tableTo": "assets",
+          "columnsFrom": [
+            "asset_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "prices_asset_id_data_fonte_pk": {
+          "name": "prices_asset_id_data_fonte_pk",
+          "columns": [
+            "asset_id",
+            "data",
+            "fonte"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "prices_valor": {
+          "name": "prices_valor",
+          "value": "\"prices\".\"valor\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.sync_runs": {
+      "name": "sync_runs",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "connector_id": {
+          "name": "connector_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "portfolio_id": {
+          "name": "portfolio_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "iniciado_em": {
+          "name": "iniciado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "finalizado_em": {
+          "name": "finalizado_em",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "resultado": {
+          "name": "resultado",
+          "type": "sync_resultado",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "registros_processados": {
+          "name": "registros_processados",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "erro": {
+          "name": "erro",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "arquivo_hash": {
+          "name": "arquivo_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "arquivo_nome": {
+          "name": "arquivo_nome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "arquivo_tamanho": {
+          "name": "arquivo_tamanho",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "sync_runs_connector_id_connectors_id_fk": {
+          "name": "sync_runs_connector_id_connectors_id_fk",
+          "tableFrom": "sync_runs",
+          "tableTo": "connectors",
+          "columnsFrom": [
+            "connector_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "sync_runs_portfolio_id_portfolios_id_fk": {
+          "name": "sync_runs_portfolio_id_portfolios_id_fk",
+          "tableFrom": "sync_runs",
+          "tableTo": "portfolios",
+          "columnsFrom": [
+            "portfolio_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.transactions": {
+      "name": "transactions",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "portfolio_id": {
+          "name": "portfolio_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "account_id": {
+          "name": "account_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "asset_id": {
+          "name": "asset_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "connector_id": {
+          "name": "connector_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sync_run_id": {
+          "name": "sync_run_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "data": {
+          "name": "data",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tipo": {
+          "name": "tipo",
+          "type": "tipo_movimentacao",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quantidade": {
+          "name": "quantidade",
+          "type": "numeric(38, 18)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "preco_unitario": {
+          "name": "preco_unitario",
+          "type": "numeric(28, 10)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "valor": {
+          "name": "valor",
+          "type": "numeric(28, 10)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "taxas": {
+          "name": "taxas",
+          "type": "numeric(28, 10)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "moeda": {
+          "name": "moeda",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "fluxo": {
+          "name": "fluxo",
+          "type": "fluxo",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "transfer_ref": {
+          "name": "transfer_ref",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_ref": {
+          "name": "source_ref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "hash": {
+          "name": "hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "transactions_portfolio_data": {
+          "name": "transactions_portfolio_data",
+          "columns": [
+            {
+              "expression": "portfolio_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "data",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "transactions_connector_id_connectors_id_fk": {
+          "name": "transactions_connector_id_connectors_id_fk",
+          "tableFrom": "transactions",
+          "tableTo": "connectors",
+          "columnsFrom": [
+            "connector_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "transactions_sync_run_id_sync_runs_id_fk": {
+          "name": "transactions_sync_run_id_sync_runs_id_fk",
+          "tableFrom": "transactions",
+          "tableTo": "sync_runs",
+          "columnsFrom": [
+            "sync_run_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "transactions_portfolio_id_account_id_accounts_portfolio_id_id_fk": {
+          "name": "transactions_portfolio_id_account_id_accounts_portfolio_id_id_fk",
+          "tableFrom": "transactions",
+          "tableTo": "accounts",
+          "columnsFrom": [
+            "portfolio_id",
+            "account_id"
+          ],
+          "columnsTo": [
+            "portfolio_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "transactions_portfolio_id_asset_id_assets_portfolio_id_id_fk": {
+          "name": "transactions_portfolio_id_asset_id_assets_portfolio_id_id_fk",
+          "tableFrom": "transactions",
+          "tableTo": "assets",
+          "columnsFrom": [
+            "portfolio_id",
+            "asset_id"
+          ],
+          "columnsTo": [
+            "portfolio_id",
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "transactions_hash_unique": {
+          "name": "transactions_hash_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "hash"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "transactions_valor": {
+          "name": "transactions_valor",
+          "value": "\"transactions\".\"valor\" >= 0"
+        },
+        "transactions_taxas": {
+          "name": "transactions_taxas",
+          "value": "\"transactions\".\"taxas\" >= 0"
+        },
+        "transactions_preco_unitario": {
+          "name": "transactions_preco_unitario",
+          "value": "\"transactions\".\"preco_unitario\" >= 0"
+        },
+        "transactions_transfer_ref": {
+          "name": "transactions_transfer_ref",
+          "value": "(\"transactions\".\"tipo\" = 'transferencia') = (\"transactions\".\"transfer_ref\" IS NOT NULL)"
+        },
+        "transactions_quantidade_sinal": {
+          "name": "transactions_quantidade_sinal",
+          "value": "CASE\n    WHEN \"transactions\".\"tipo\" = 'compra' THEN \"transactions\".\"quantidade\" IS NULL OR \"transactions\".\"quantidade\" > 0\n    WHEN \"transactions\".\"tipo\" = 'venda' THEN \"transactions\".\"quantidade\" IS NULL OR \"transactions\".\"quantidade\" < 0\n    WHEN \"transactions\".\"tipo\" IN ('transferencia', 'evento_corporativo', 'ajuste_manual')\n      THEN \"transactions\".\"quantidade\" IS NOT NULL AND \"transactions\".\"quantidade\" <> 0\n    ELSE \"transactions\".\"quantidade\" IS NULL END"
+        },
+        "transactions_valor_obrigatorio": {
+          "name": "transactions_valor_obrigatorio",
+          "value": "\n    \"transactions\".\"tipo\" NOT IN ('compra', 'venda', 'aporte', 'resgate', 'provento', 'taxa')\n    OR \"transactions\".\"valor\" IS NOT NULL"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.classe": {
+      "name": "classe",
+      "schema": "public",
+      "values": [
+        "acao",
+        "fii",
+        "etf",
+        "bdr",
+        "tesouro",
+        "cdb",
+        "rdb",
+        "lci",
+        "lca",
+        "cripto",
+        "outros"
+      ]
+    },
+    "public.connector_tipo": {
+      "name": "connector_tipo",
+      "schema": "public",
+      "values": [
+        "demo",
+        "manual",
+        "b3_import",
+        "mercado_bitcoin"
+      ]
+    },
+    "public.exposicao": {
+      "name": "exposicao",
+      "schema": "public",
+      "values": [
+        "nacional",
+        "internacional",
+        "desconhecida"
+      ]
+    },
+    "public.fluxo": {
+      "name": "fluxo",
+      "schema": "public",
+      "values": [
+        "externo",
+        "interno",
+        "nenhum"
+      ]
+    },
+    "public.indexador": {
+      "name": "indexador",
+      "schema": "public",
+      "values": [
+        "cdi",
+        "ipca",
+        "selic",
+        "prefixado",
+        "outros",
+        "desconhecido"
+      ]
+    },
+    "public.natureza": {
+      "name": "natureza",
+      "schema": "public",
+      "values": [
+        "renda_fixa",
+        "renda_variavel",
+        "cripto",
+        "outros",
+        "nao_classificado"
+      ]
+    },
+    "public.portfolio_tipo": {
+      "name": "portfolio_tipo",
+      "schema": "public",
+      "values": [
+        "demo",
+        "pessoal"
+      ]
+    },
+    "public.sync_resultado": {
+      "name": "sync_resultado",
+      "schema": "public",
+      "values": [
+        "em_processamento",
+        "sucesso",
+        "erro",
+        "nao_implementado"
+      ]
+    },
+    "public.tipo_movimentacao": {
+      "name": "tipo_movimentacao",
+      "schema": "public",
+      "values": [
+        "compra",
+        "venda",
+        "aporte",
+        "resgate",
+        "provento",
+        "taxa",
+        "transferencia",
+        "evento_corporativo",
+        "ajuste_manual"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}
