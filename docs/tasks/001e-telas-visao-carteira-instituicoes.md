@@ -10,6 +10,7 @@ Entregar a casca navegável do app (layout, navegação, tema claro/escuro, sele
 - Consome de 001c: `requireSession()`, `logout` (src/lib/auth/actions.ts).
 - Consome de 001d: `getPortfolioDataset`, `listInstitutions`, `getConnectorOverview` (src/lib/db/queries.ts), `getDb`, `parsePortfolioId`, `defaultReferenceDate` (src/lib/portfolio.ts), `CONNECTORS`.
 - Datas de referência: demo = `DEMO_ANCHOR_DATE` (2026-11-30); pessoal = hoje em America/Sao_Paulo.
+- Os componentes do shadcn (estilo `base-nova`) importam `@base-ui/react`, que não está no projeto e que o CLI não instala. Conferido em 2026-12-22 com o shadcn 4.24.1: com `@base-ui/react` 1.10.0, os componentes gerados compilam e passam no lint.
 
 ## Guias a ler antes de começar
 - docs/agents/dominio.md
@@ -32,6 +33,7 @@ Entregar a casca navegável do app (layout, navegação, tema claro/escuro, sele
 - src/lib/db/queries.ts (alterar — acrescentar `portfolioHasData` e outras funções, se precisar)
 - src/components/** (criar — exceto src/components/ui, ver abaixo)
 - src/components/ui/** (criar via `pnpm dlx shadcn@latest add <componente>`; não editar à mão além do gerado)
+- package.json e pnpm-lock.yaml (alterar: só adicionar `@base-ui/react`)
 - tests/app/** (criar)
 - tests/domain/filters.test.ts, tests/domain/series.test.ts (criar)
 
@@ -109,6 +111,8 @@ Variação "no mês": de `endOfMonth(mês anterior)` até refDate. "Em 12 meses"
 - Minimalista e orientado a dados: números grandes com `tabular-nums`, hierarquia clara, cor com moderação, gráficos com legenda e unidade, sem cards decorativos.
 - Paleta categórica neutra e consistente entre claro e escuro, sem cores de marca; contraste AA.
 - Desktop primeiro; funcional em 375 px (tabela com rolagem horizontal).
+- Componentes do shadcn: adicionar antes a dependência `@base-ui/react` na versão exata `1.10.0`.
+- Gráficos: Recharts direto, na versão que já está no projeto. Não adicionar o componente `chart` do shadcn: ele troca o recharts 3.11.3 pelo 3.8.0.
 - `loading.tsx` com esqueletos; `error.tsx` com mensagem genérica, sem detalhes do erro.
 - Conversão para `number` só dentro de componentes de gráfico, só para desenho; rótulos e tooltips usam as funções de format.ts sobre a string original.
 
@@ -120,7 +124,7 @@ Variação "no mês": de `endOfMonth(mês anterior)` até refDate. "Em 12 meses"
 - Páginas Ativo, Movimentações, Conexões, Lançamentos, upload, CSV, exclusão do demo (001f).
 - Qualquer cálculo financeiro fora de src/lib/domain.
 - Rentabilidade, câmbio, preços reais.
-- Alterar schema, migrations, conectores, auth ou package.json.
+- Alterar schema, migrations, conectores, auth ou package.json (exceto adicionar `@base-ui/react`).
 
 ## Critérios de aceite
 - [ ] Sem sessão, `/`, `/carteira`, `/instituicoes` redirecionam para /login; `selectPortfolio` sem sessão não altera o cookie.
@@ -131,6 +135,7 @@ Variação "no mês": de `endOfMonth(mês anterior)` até refDate. "Em 12 meses"
 - [ ] Carteira pessoal vazia mostra estados vazios, sem erro e sem divisão por zero.
 - [ ] Tema claro/escuro funciona e persiste; sem erros no console nos fluxos principais (descrever verificação manual no PR).
 - [ ] Estados zero / sem avaliação / não aplicável / desatualizado visualmente distintos e com texto, não só cor.
+- [ ] Em package.json, só `@base-ui/react` foi adicionada; o recharts continua em 3.11.3.
 - [ ] `pnpm lint; pnpm typecheck; pnpm test; pnpm build` passam.
 
 ## Testes obrigatórios
