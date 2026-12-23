@@ -2,9 +2,11 @@
 
 ## Importador real B3
 - Analisar arquivos oficiais representativos (Movimentação e Posição): layouts, campos, tipos de evento, limites de histórico. Normalização, idempotência e reconciliação; não presumir API direta. Revalidar a regra de posição (movimentações vs snapshots).
+- Execução interrompida: se o banco falhar entre o início e o fim de `runConnector`, o registro fica para sempre em `em_processamento`. Marcar essas execuções como interrompidas na task do primeiro conector real.
 
 ## Integração Mercado Bitcoin
 - Validar documentação oficial e permissões somente leitura; importar posições e movimentações; paginação, limites, erros, duplicidades. Proibir permissões de negociação, transferência e saque.
+- Preço unitário abaixo de um centavo aparece como "R$ 0,00" na Carteira e nas Movimentações (ex.: cripto a R$ 0,00005). Mostrar as casas necessárias, nas duas telas juntas.
 
 ## Provedores de mercado
 - Fontes para ações, FIIs, ETFs, BDRs, cripto e títulos públicos: cobertura histórica, custo, licenciamento, confiabilidade. Índices do Banco Central (SGS). Câmbio para BRL. Critério de desatualização por classe (ex.: cripto > 1 dia, ações > 3 dias úteis).

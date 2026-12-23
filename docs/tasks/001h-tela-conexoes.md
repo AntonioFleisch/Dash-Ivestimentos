@@ -32,7 +32,8 @@ Componentes desta task ficam em src/app/(app)/conexoes, não em src/components: 
 - Histórico: um bloco só, no fim da página, com as últimas 10 execuções da carteira (`listSyncRuns`) e o nome do conector em cada uma.
 - B3: "Importação de arquivos B3" (nunca "conexão automática"), com o envio de arquivo.
 - Mercado Bitcoin: botão "Sincronizar".
-- Manual: link "Lançar manualmente" → /lancamentos (página da 001i; até o merge dela, 404 é aceitável).
+- Manual: link "Lançar manualmente" → /lancamentos (página da 001i; até o merge dela, 404 é aceitável). O bloco não mostra resultado, datas, erro nem registros: lançamento manual não gera execução, e "Nunca" seria falso.
+- Demo: o bloco mostra sempre o estado da carteira demo (`getConnectorOverview(db, 'demo')`), mesmo com a pessoal selecionada. É nela que o seed registra a execução; com o estado da pessoal, apareceria "Nunca" ao lado do botão de excluir.
 - Demo: "Excluir dados demo", nas duas carteiras. Sem dados na carteira demo (`portfolioHasData`), o botão fica desabilitado, com "A carteira demo está vazia."
 - Upload e sincronização só na carteira pessoal; na demo, ficam desabilitados com a explicação "Disponível na carteira pessoal."
 
@@ -42,7 +43,7 @@ export async function syncConnector(formData: FormData): Promise<ActionResult>;
 export async function deleteDemoData(formData: FormData): Promise<ActionResult>;
 ```
 - As duas começam com `await requireSession()`. `runOperation` envolve só `runConnector` ou `deleteDemoPortfolio`.
-- `syncConnector`: `connectorId` diferente de `mercado_bitcoin` → recusa; carteira demo → recusa; chama `runConnector`. Com `nao_implementado`, devolve `{ ok: false, mensagem: "A sincronização ainda não está implementada. Nenhuma consulta foi enviada." }` e `revalidatePath('/conexoes')`. A tela mostra a mensagem como aviso, nunca como sucesso.
+- `syncConnector`: `connectorId` diferente de `mercado_bitcoin` → recusa; carteira demo → recusa; chama `runConnector`. Com `nao_implementado`, devolve `{ ok: false, mensagem: "A sincronização ainda não está implementada. Nenhuma consulta foi enviada." }` e `revalidatePath('/conexoes')`. Com `erro`, devolve `{ ok: false }` com a mensagem do conector e revalida também. A tela mostra a mensagem como aviso, nunca como sucesso.
 - `deleteDemoData`: exige `confirmacao === 'EXCLUIR'`, conferido no servidor; senão, "Digite EXCLUIR para confirmar.", sem excluir. Sucesso: "Dados demo excluídos." e `revalidatePath('/', 'layout')`, porque a exclusão afeta todas as telas.
 
 ### Confirmação de "Excluir dados demo"
@@ -60,7 +61,7 @@ export async function deleteDemoData(formData: FormData): Promise<ActionResult>;
 | Arquivo aceito (`nao_implementado`) | 200 | "Recebido, mas a importação ainda não está implementada. Nenhum dado foi gravado." |
 | Carteira demo | 400 | "Disponível na carteira pessoal." |
 | Sem arquivo, ou arquivo vazio | 400 | "Escolha um arquivo .xlsx." |
-| Conector recusou (ex.: extensão) | 400 | a mensagem do conector |
+| Conector devolveu `erro`: recusa (ex.: extensão) ou falha interna, que `runConnector` não lança | 400 | a mensagem do conector |
 | Acima do limite | 413 | "O arquivo excede o limite de 4 MB." |
 | Qualquer outro erro | 500 | `GENERIC_ERROR` |
 
@@ -69,7 +70,8 @@ export async function deleteDemoData(formData: FormData): Promise<ActionResult>;
 
 ### Envio no navegador
 - Input `.xlsx`; o tamanho também é conferido antes de enviar, com `B3_MAX_BYTES` e a mesma mensagem.
-- `response.redirected` significa sessão expirada → ir para /login. Resposta que não é JSON → a mensagem genérica.
+- O `fetch` usa `redirect: "manual"`, e `response.type === "opaqueredirect"` significa sessão expirada → ir para /login. Não seguir o redirect: o navegador reenvia o arquivo para /login e, a partir de cerca de 1,5 MB, a tela trava ou mostra erro.
+- Falha de rede ou resposta que não é JSON → a mensagem genérica, que a página passa por prop (action-result.ts é `server-only`).
 - Depois de uma resposta JSON, `router.refresh()` atualiza o histórico.
 
 ## Fora de escopo
@@ -84,15 +86,19 @@ export async function deleteDemoData(formData: FormData): Promise<ActionResult>;
 - [ ] "Sincronizar" registra `nao_implementado`; nenhum conector aparece como sucesso sem ter tido sucesso.
 - [ ] Upload e sincronização são recusados no servidor quando a carteira é demo.
 - [ ] "Excluir dados demo" exige `EXCLUIR` validado no servidor e preserva a carteira pessoal.
-- [ ] Com a sessão expirada, enviar arquivo leva ao login.
-- [ ] Falha do banco mostra só a mensagem genérica; SQL, nome do arquivo e valores não aparecem na resposta nem no log.
+- [ ] Com a sessão expirada, enviar arquivo leva ao login, com um arquivo pequeno e com um de quase 4 MB (verificação manual descrita no PR).
+- [ ] Com a carteira pessoal selecionada, o bloco Demo mostra a última carga do demo, e o bloco Manual não diz "Nunca".
+- [ ] Falha do banco no envio, na sincronização ou na exclusão mostra só a mensagem genérica; SQL, nome do arquivo e valores não aparecem na resposta nem no log. Falha ao carregar a página ou a carteira selecionada segue a tela de erro da 001e, e o Next registra a consulta, que não leva dados pessoais.
+- [ ] Sem erros no console na tela desta task, nos temas claro e escuro (verificação manual descrita no PR).
 - [ ] `pnpm lint; pnpm typecheck; pnpm test; pnpm build` passam.
 
 ## Testes obrigatórios
-- tests/app/upload-route.test.ts: sem sessão → recusado; carteira demo e sem arquivo → 400; extensão errada → 400 com a mensagem do conector; arquivo > limite → 413 sem chamar `arrayBuffer`; `.xlsx` válido → 200, sync_run `nao_implementado`, zero transações e snapshots novos, nenhuma escrita em disco.
+- tests/app/upload-route.test.ts: sem sessão → recusado; carteira demo e sem arquivo → 400; extensão errada → 400 com a mensagem do conector; `importFile` lançando erro → 400 com "Não foi possível executar o conector."; arquivo > limite → 413 sem chamar `arrayBuffer`; `.xlsx` válido → 200, sync_run `nao_implementado`, zero transações e snapshots novos, nenhuma escrita em disco.
 - tests/app/conexoes-actions.test.ts: sem sessão → recusa, e o redirect não vira mensagem de erro; `deleteDemoData` sem `EXCLUIR` → recusa sem excluir; com `EXCLUIR` → demo vazio e pessoal intacto; `syncConnector` com `mercado_bitcoin` → `nao_implementado`; com outro conector ou na demo → recusa sem sync_run.
-- Nos dois: falha do banco simulada, com SQL e um valor reconhecível na mensagem → `GENERIC_ERROR`, sem esse texto na resposta nem no log (`console.error` espionado).
+- Nos dois, com o cookie `carteira` definido: falha do banco simulada, com SQL e um valor reconhecível na mensagem → `GENERIC_ERROR`, sem esse texto na resposta nem no log (`console.error`, `console.warn` e `console.log` espionados). Sem o cookie, `getSelectedPortfolio()` consulta o banco fora de `runOperation`, e o erro escapa.
 
 ## Paralelismo
-Pode rodar em paralelo com: 001g e 001i / Sequencial após: 001e e 001f.
-Cada sessão trabalha na própria pasta (git worktree a partir de `origin/main`). As três usam o mesmo banco de dev: não exclua o demo nele, porque a 001g precisa desses dados. A exclusão é conferida em PGlite; no navegador, confira só a recusa.
+Pode rodar em paralelo com: 001g, 001i e 001j / Sequencial após: 001e e 001f.
+Cada sessão trabalha na própria pasta (git worktree a partir de `origin/main`). As três telas usam o mesmo banco de dev: não exclua o demo nele, porque a 001g precisa desses dados. A exclusão é conferida em PGlite; no navegador, confira só a recusa.
+- A pasta nova não traz o `.env.local`, e sem ele o app não sobe: copie o da pasta principal, sem abrir nem exibir o conteúdo. Lint, tipos, testes e build não precisam dele.
+- Com as sessões testando ao mesmo tempo, os testes de tests/lint podem passar do limite de 20 s. Antes de concluir que quebraram, rode só o arquivo de novo.
