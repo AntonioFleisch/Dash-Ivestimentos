@@ -71,13 +71,18 @@ export const assetInput = z.object({
   for (const message of validateClassification(a)) ctx.addIssue({ code: "custom", message });
 });
 
+const invalidDirection = "Escolha entrada ou saída.";
+
 export const transactionInput = z.object({
   accountId: id, assetId: optional(id), data: date, moeda: currency,
   tipo: z.enum(tipoMovimentacao.enumValues).exclude(["transferencia"], { error: "Escolha uma movimentação válida." }),
   quantidade: optional(quantity), precoUnitario: optional(money), valor: optional(money), taxas: optional(money),
-  direcao: z.enum(["entrada", "saida"], { error: "Escolha entrada ou saída." }).default("entrada"),
+  direcao: optional(z.enum(["entrada", "saida"], { error: invalidDirection })),
 }).superRefine((t, ctx) => {
   const rule = MOVEMENT_RULES[t.tipo];
+  if (rule.sinalQuantidade === "diferente_de_zero" && t.direcao === null) {
+    ctx.addIssue({ code: "custom", path: ["direcao"], message: invalidDirection });
+  }
   if (rule.ativo === "obrigatorio" && !t.assetId) {
     ctx.addIssue({ code: "custom", path: ["assetId"], message: "Informe o ativo." });
   }
