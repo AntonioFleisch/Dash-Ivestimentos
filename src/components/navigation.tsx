@@ -27,12 +27,13 @@ export function Navigation({ portfolio }: { portfolio: string }) {
   return (
     <nav aria-label="Principal" className="flex gap-1 overflow-x-auto lg:flex-col lg:gap-1.5">
       {routes.map(([href, title, Icon]) => {
+        const active = pathname === href || (href === "/lancamentos" && pathname.startsWith("/lancamentos/"));
         const preserve = href === "/carteira" || href === "/instituicoes";
         const content = <><Icon size={18} aria-hidden />{title}</>;
         return href === "/lancamentos" && portfolio === "demo" ? (
           <span key={href} aria-disabled="true" className="nav-link" title="Disponível na carteira pessoal">{content}</span>
         ) : (
-          <Link key={href} className="nav-link" prefetch={false} aria-current={pathname === href ? "page" : undefined}
+          <Link key={href} className="nav-link" prefetch={false} aria-current={active ? "page" : undefined}
             href={preserve && query.size ? href + "?" + query : href}>{content}</Link>
         );
       })}
