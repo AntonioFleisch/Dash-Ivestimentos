@@ -1,8 +1,15 @@
 # Dashboard de Investimentos
 
-Aplicação pessoal de consulta. A etapa 001a exibe apenas “Em construção”.
-Para ver essa página, siga os passos 1, 2 e 6. A instalação, os testes e o
-build funcionam sem banco ou segredos.
+Este dashboard pessoal serve apenas para consultar seus investimentos.
+O app não envia ordens, não movimenta dinheiro e não guarda senhas de
+instituições.
+
+O menu reúne **Visão geral**, **Carteira**, **Instituições**, **Movimentações**,
+**Conexões** e **Lançamentos**. Ainda não há importação de extratos da B3,
+sincronização com o Mercado Bitcoin, preços reais nem cálculo de rentabilidade.
+
+Para abrir o app, siga os passos **1 a 6**, na ordem. A instalação, o lint,
+a verificação de tipos, os testes e o build funcionam sem banco e sem segredos.
 
 ## 1. Preparar o PowerShell
 
@@ -56,15 +63,17 @@ try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
 Em `.env.local`, preencha `DATABASE_URL` com a URL **com pooler da dev**,
 `APP_PASSWORD` com uma senha exclusiva de pelo menos 20 caracteres e
 `SESSION_SECRET` com a saída do comando (mínimo de 32 caracteres).
+Se `APP_PASSWORD` ou `SESSION_SECRET` faltar ou tiver menos caracteres que o
+mínimo, o app indica a variável no terminal e encerra durante a inicialização.
+
 Deixe `MB_API_KEY` e `MB_API_SECRET` vazias. O app funciona sem elas.
 Defina `DATABASE_ENV=development` somente nesse arquivo e apenas com a branch
 `dev`. Nunca versione o arquivo nem compartilhe a saída do gerador.
 
 ## 5. Aplicar migrations e carregar a demonstração
 
-As migrations chegam na 001b e o script de seed na 001d. Execute cada
-comando apenas quando o respectivo arquivo estiver disponível. Ambos são
-manuais e ficam fora do build e da inicialização.
+As migrations criam as tabelas e o seed carrega a carteira Demo. Execute
+ambos manualmente. O build e a inicialização do app não os executam.
 
 Em uma sessão nova do PowerShell, confira a branch e cole a URL **direta
 da dev** quando solicitado. A variável do processo tem precedência sobre
@@ -82,7 +91,7 @@ try {
 }
 ```
 
-De volta à URL local da `dev`, execute o seed para recriar a carteira demo.
+De volta à URL local da `dev`, execute o seed para recriar a carteira Demo.
 
 ```powershell
 pnpm db:seed
@@ -98,7 +107,16 @@ deliberada em produção.
 pnpm dev
 ```
 
-Abra [localhost:3000](http://localhost:3000).
+Abra [localhost:3000](http://localhost:3000). Na tela de login, digite a
+senha definida em `APP_PASSWORD` e clique em **Entrar**.
+
+Use o seletor para alternar entre **Demo** e **Pessoal**. Os dados das duas
+carteiras nunca se misturam. No primeiro acesso, o app abre a **Pessoal**
+se ela já tiver algum registro. Caso contrário, abre a **Demo**.
+
+Só a carteira **Pessoal** aceita lançamentos manuais. Em
+**Conexões**, a opção **Excluir dados demo** apaga apenas os dados da
+**Demo**. Para recriar essa carteira, execute `pnpm db:seed`.
 
 ## 7. Configurar a Vercel
 
