@@ -225,7 +225,7 @@ Regras (spec 001 §7):
 - Posição existe para cada par (conta, ativo) com movimentação ou snapshot até refDate.
 - Mercado: quantidade = `marketQuantity`; valor = quantidade × `pickPrice`; sem preço → `sem_avaliacao` + alerta `sem_preco`; quantidade 0 → `zerada` (fora de `posicoes`); quantidade < 0 → alerta `quantidade_negativa` e `sem_avaliacao`. Snapshot de mercado com quantidade diferente da calculada na mesma data → alerta `divergencia_snapshot` (o snapshot nunca entra no valor).
 - Renda fixa: valor = `saldo_informado` do snapshot mais recente ≤ refDate; sem snapshot → `sem_avaliacao` + `sem_saldo`; quantidade = quantidade do snapshot, se houver, senão null.
-- Classe `outros`: `sem_avaliacao`.
+- Classe `outros`: `sem_avaliacao`; desde a 001k, `zerada` quando as quantidades movimentadas na conta somam zero.
 - Caixa: uma posição por (conta, moeda) com efeito no caixa até refDate; valor = `cashBalance`; 0 → `zerada` (fora de `posicoes`); < 0 → `sem_avaliacao`, valor null, alerta `caixa_negativo` (patrimônio parcial); moeda ≠ BRL → `nao_avaliada_brl`. `dataValor` = refDate, `fonte` = "movimentações", nunca desatualizada, `precoMedio` null.
 - Consequências obrigatórias (testadas): venda sem taxas com `valor` = quantidade × preço do dia não altera o patrimônio do dia; compra idem; resgate externo sem ativo reduz o patrimônio; aporte externo aumenta; transferência de caixa entre contas não altera.
 - Moeda ≠ BRL (do ativo ou do preço): `nao_avaliada_brl`, valor null.
