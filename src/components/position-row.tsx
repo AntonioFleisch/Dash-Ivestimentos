@@ -4,7 +4,7 @@ import { formatBRL, formatDate, formatQuantity } from "@/lib/domain/format";
 import type { Alert, PositionValuation } from "@/lib/domain/valuation";
 import { label, PositionName, positionValue, shareLabel } from "./portfolio";
 
-function alertMessage(alert: Alert) {
+export function alertMessage(alert: Alert) {
   switch (alert.tipo) {
     case "caixa_negativo": return "Saldo calculado negativo — faltam movimentações de depósito";
     case "quantidade_negativa": return "Quantidade negativa";
