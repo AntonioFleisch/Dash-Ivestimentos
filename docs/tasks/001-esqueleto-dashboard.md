@@ -221,51 +221,53 @@ Onde fica o quê (contrato entre subtarefas):
 - Route Handlers: upload B3 em src/app/(app)/conexoes/b3/upload/route.ts (001h); exportação CSV em src/app/(app)/movimentacoes/exportar/route.ts (001g).
 
 ## 13. Critérios de aceite
+Revisão final em 2026-12-23, no commit cae8d2b da main. Marcado = conferido.
+
 ### Funcionais
-- [ ] Deploy na Vercel; sem login, qualquer rota, action ou route handler é bloqueado.
-- [ ] Seis telas navegáveis; Demo cobre as quatro instituições; Pessoal começa vazia e aceita lançamentos manuais (criar/editar/excluir), incluindo atualização de saldo de RDB.
-- [ ] Filtros, agrupamentos, tema claro/escuro e exportação CSV funcionando; CSV abre corretamente no Excel pt-BR.
-- [ ] Estados de conectores corretos; stubs registram nao_implementado e nunca aparecem como sucesso.
-- [ ] Navegação Instituições → Carteira preserva os filtros; seletor de carteira respeitado em consultas, ações e exportações.
-- [ ] Logout retorna à tela de login.
+- [ ] Deploy na Vercel; sem login, qualquer rota, action ou route handler é bloqueado. _(Pendente: deploy a confirmar pelo usuário; bloqueio sem login conferido.)_
+- [x] Seis telas navegáveis; Demo cobre as quatro instituições; Pessoal começa vazia e aceita lançamentos manuais (criar/editar/excluir), incluindo atualização de saldo de RDB.
+- [x] Filtros, agrupamentos, tema claro/escuro e exportação CSV funcionando; CSV abre corretamente no Excel pt-BR.
+- [x] Estados de conectores corretos; stubs registram nao_implementado e nunca aparecem como sucesso.
+- [ ] Navegação Instituições → Carteira preserva os filtros; seletor de carteira respeitado em consultas, ações e exportações. _(Pendente: duas abas abertas: 001l.)_
+- [x] Logout retorna à tela de login.
 ### Financeiros (testes de domínio)
-- [ ] Soma dos agrupamentos = patrimônio consolidado.
-- [ ] Alocação soma 100% (tolerância 0,0001 p.p.) quando o universo avaliado é completo e > 0; carteira vazia sem divisão por zero; posições sem avaliação fora do denominador.
-- [ ] Tesouro em "Tesouro Direto", contado uma única vez, custodiante original preservado.
-- [ ] Transferência (par com transfer_ref) não altera patrimônio nem fluxos externos.
-- [ ] Ausência de dado não vira zero; renda fixa antes do primeiro snapshot = sem avaliação; preço desatualizado sinalizado; patrimônio parcial indicado.
-- [ ] Avaliação histórica nunca usa dados posteriores à data de referência.
-- [ ] Variação percentual indisponível quando o patrimônio inicial é desconhecido ou zero.
-- [ ] Compras, vendas e transferências produzem quantidades coerentes.
-- [ ] Atualização de saldo de RDB não gera movimentação.
-- [ ] Nenhum cálculo financeiro com number/float; nenhum número de rentabilidade na interface.
+- [x] Soma dos agrupamentos = patrimônio consolidado.
+- [x] Alocação soma 100% (tolerância 0,0001 p.p.) quando o universo avaliado é completo e > 0; carteira vazia sem divisão por zero; posições sem avaliação fora do denominador.
+- [x] Tesouro em "Tesouro Direto", contado uma única vez, custodiante original preservado.
+- [x] Transferência (par com transfer_ref) não altera patrimônio nem fluxos externos.
+- [ ] Ausência de dado não vira zero; renda fixa antes do primeiro snapshot = sem avaliação; preço desatualizado sinalizado; patrimônio parcial indicado. _(Pendente: saldo desatualizado na Visão geral: 001l.)_
+- [x] Avaliação histórica nunca usa dados posteriores à data de referência.
+- [x] Variação percentual indisponível quando o patrimônio inicial é desconhecido ou zero.
+- [x] Compras, vendas e transferências produzem quantidades coerentes.
+- [x] Atualização de saldo de RDB não gera movimentação.
+- [x] Nenhum cálculo financeiro com number/float; nenhum número de rentabilidade na interface.
 ### Integridade (testes de integração com PGlite)
-- [ ] Seed 2x não duplica; demo e pessoal isolados; excluir demo preserva o pessoal.
-- [ ] Preços e ativos do demo nunca afetam a carteira pessoal.
-- [ ] Duas movimentações legítimas idênticas (mesmo dia, ativo e valor) não são descartadas.
-- [ ] Impossível criar movimentação ou snapshot com conta/ativo de outra carteira.
-- [ ] Edição e exclusão manuais não deixam dados inconsistentes.
-- [ ] Upload B3 não grava o arquivo nem cria posições/movimentações.
-- [ ] db:seed recusa rodar em produção sem --allow-production.
+- [x] Seed 2x não duplica; demo e pessoal isolados; excluir demo preserva o pessoal.
+- [x] Preços e ativos do demo nunca afetam a carteira pessoal.
+- [x] Duas movimentações legítimas idênticas (mesmo dia, ativo e valor) não são descartadas.
+- [x] Impossível criar movimentação ou snapshot com conta/ativo de outra carteira.
+- [ ] Edição e exclusão manuais não deixam dados inconsistentes. _(Pendente: troca de moeda da aplicação: 001k.)_
+- [x] Upload B3 não grava o arquivo nem cria posições/movimentações.
+- [x] db:seed recusa rodar em produção sem --allow-production.
 ### Segurança
-- [ ] Sessões ausentes, expiradas ou adulteradas são rejeitadas, inclusive em Server Actions, upload e exportação (teste chamando sem sessão).
-- [ ] App não inicia com APP_PASSWORD < 20 ou SESSION_SECRET < 32 caracteres.
-- [ ] Nenhum segredo enviado ao cliente; páginas privadas sem cache público; erros sem dados sensíveis.
-- [ ] Exclusão do demo exige confirmação e validação no servidor.
+- [x] Sessões ausentes, expiradas ou adulteradas são rejeitadas, inclusive em Server Actions, upload e exportação (teste chamando sem sessão).
+- [x] App não inicia com APP_PASSWORD < 20 ou SESSION_SECRET < 32 caracteres.
+- [ ] Nenhum segredo enviado ao cliente; páginas privadas sem cache público; erros sem dados sensíveis. _(Pendente: URL do banco malformada no log: 001k.)_
+- [x] Exclusão do demo exige confirmação e validação no servidor.
 ### Engenharia
-- [ ] CI verde (lint, typecheck, test) sem banco externo: testes de domínio puros + integração em PGlite.
-- [ ] Lint falha se parseFloat, Number() ou + unário aparecerem em src/lib/domain, src/lib/db, src/lib/connectors ou src/lib/market.
-- [ ] Sem erros de console nos fluxos principais.
-- [ ] README validado no Windows.
-- [ ] Nenhuma credencial ou dado pessoal versionado.
+- [x] CI verde (lint, typecheck, test) sem banco externo: testes de domínio puros + integração em PGlite.
+- [x] Lint falha se parseFloat, Number() ou + unário aparecerem em src/lib/domain, src/lib/db, src/lib/connectors ou src/lib/market.
+- [x] Sem erros de console nos fluxos principais.
+- [x] README validado no Windows.
+- [x] Nenhuma credencial ou dado pessoal versionado.
 ### Acrescentados pelas decisões de 2026-12-21
-- [ ] Venda não altera o patrimônio no dia (quantidade sai, saldo em conta entra pelo mesmo valor, sem taxas).
-- [ ] Resgate externo reduz o patrimônio e é fluxo externo; aporte externo aumenta e é fluxo externo.
-- [ ] Saldo em conta negativo = sem avaliação, sinalizado, patrimônio parcial.
-- [ ] Saldo em conta do demo nunca negativo em nenhuma data.
-- [ ] CHECK do banco recusa quantidade com sinal incompatível com o tipo.
-- [ ] Manual não edita nem exclui conta ou ativo de outra origem.
-- [ ] create.ts nunca importado por código de cliente (teste).
+- [x] Venda não altera o patrimônio no dia (quantidade sai, saldo em conta entra pelo mesmo valor, sem taxas).
+- [x] Resgate externo reduz o patrimônio e é fluxo externo; aporte externo aumenta e é fluxo externo.
+- [x] Saldo em conta negativo = sem avaliação, sinalizado, patrimônio parcial.
+- [x] Saldo em conta do demo nunca negativo em nenhuma data.
+- [x] CHECK do banco recusa quantidade com sinal incompatível com o tipo.
+- [x] Manual não edita nem exclui conta ou ativo de outra origem.
+- [x] create.ts nunca importado por código de cliente (teste).
 
 ## 14. Decisões técnicas (aprovadas em 2026-12-21; registradas em docs/decisions.md)
 1. **Quantidade com sinal em todas as movimentações**: positivo entra na posição, negativo sai. `valor`, `taxas` e `preco_unitario` são sempre ≥ 0. CHECK no banco:

@@ -65,3 +65,8 @@ Formato: data — decisão — motivo.
 - 2026-12-22 — Nos lançamentos, "Saldo em conta" é uma escolha explícita, nunca o significado de um campo em branco — um aporte de RDB sem a aplicação entraria na conta e contaria em dobro no patrimônio depois do primeiro saldo.
 - 2026-12-22 — Envio de arquivo por `fetch` detecta sessão expirada com `redirect: "manual"` — ao seguir o redirect, o navegador reenvia o arquivo para /login, e a partir de cerca de 1,5 MB a tela trava ou mostra erro.
 - 2026-12-22 — O README é atualizado numa task própria (001j), em paralelo com as telas — só a 001a podia alterá-lo, e ele ainda descrevia o app vazio.
+- 2026-12-23 — A moeda de uma aplicação com lançamentos não pode ser alterada, como já valia para a classe — as compras antigas ficariam em dólar e entrariam no preço médio como reais.
+- 2026-12-23 — Aplicação da classe Outros cujas quantidades movimentadas na conta somam zero é posição encerrada — sem isso, vendida por inteiro, deixava o patrimônio parcial para sempre.
+- 2026-12-23 — As abas avisam umas às outras quando a carteira muda (BroadcastChannel) — o layout não é renderizado de novo ao navegar, e uma aba mostrava "Pessoal" com valores da Demo.
+- 2026-12-23 — Formulários ficam desabilitados até o React assumir a página — antes disso, um clique em Salvar não salva e põe os valores no endereço.
+- 2026-12-23 — A correção da revisão final vira três tasks em paralelo: 001k (dados), 001l (telas) e 001m (testes das telas) — os arquivos não se cruzam.
