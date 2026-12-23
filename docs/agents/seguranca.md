@@ -6,5 +6,6 @@
 - Sessão sem estado (cookie assinado, 30 dias): o logout só apaga o cookie do navegador, e uma cópia do cookie vale até expirar. Para revogar todas as sessões, trocar SESSION_SECRET no ambiente (na Vercel, por ambiente) e refazer o deploy.
 - Páginas com dados pessoais nunca em cache público.
 - Logs e erros nunca exibem valores, saldos, CPF, tokens, strings de conexão ou conteúdo de extratos.
+- Server Actions com dados digitados recebem `FormData`, não objeto: em desenvolvimento, o Next escreve os argumentos das actions no terminal, e só `FormData` sai sem os valores.
 - Extratos enviados são lidos em memória e descartados; só hash e metadados são guardados. Nunca usar nome de arquivo em caminhos.
 - Nunca commitar extratos reais; fixtures em tests/fixtures/ e dados demo são fictícios.

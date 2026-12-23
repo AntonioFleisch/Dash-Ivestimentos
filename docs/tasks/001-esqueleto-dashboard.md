@@ -1,7 +1,7 @@
 # 001 — Esqueleto do dashboard + arquitetura de conectores
 
-> Spec-mãe. O Codex implementa as subtarefas 001a–001i (arquivos próprios em docs/tasks/), uma por sessão; a seção 12 diz a ordem e o que roda em paralelo; esta spec é a referência de negócio e os critérios de aceite finais.
-> Subtarefas: [001a](001a-scaffold.md) · [001b](001b-banco-dominio.md) · [001c](001c-autenticacao.md) · [001d](001d-conectores-dados.md) · [001e](001e-telas-visao-carteira-instituicoes.md) · [001f](001f-base-telas-restantes.md) · [001g](001g-telas-ativo-movimentacoes.md) · [001h](001h-tela-conexoes.md) · [001i](001i-telas-lancamentos.md)
+> Spec-mãe. O Codex implementa as subtarefas 001a–001j (arquivos próprios em docs/tasks/), uma por sessão; a seção 12 diz a ordem e o que roda em paralelo; esta spec é a referência de negócio e os critérios de aceite finais.
+> Subtarefas: [001a](001a-scaffold.md) · [001b](001b-banco-dominio.md) · [001c](001c-autenticacao.md) · [001d](001d-conectores-dados.md) · [001e](001e-telas-visao-carteira-instituicoes.md) · [001f](001f-base-telas-restantes.md) · [001g](001g-telas-ativo-movimentacoes.md) · [001h](001h-tela-conexoes.md) · [001i](001i-telas-lancamentos.md) · [001j](001j-readme.md)
 
 ## 1. Objetivo
 Primeira versão navegável, publicada na Vercel e protegida por senha, de um dashboard pessoal que consolida ativos, movimentações, posições e evolução patrimonial de várias fontes.
@@ -205,10 +205,11 @@ Importador real da B3, integração real com Mercado Bitcoin, integração com N
 | [001d](001d-conectores-dados.md) | Conectores, registry, sync_runs, demo + seed, manual, stubs, provedor simulado, queries | Após 001b e 001c |
 | [001e](001e-telas-visao-carteira-instituicoes.md) | Layout, navegação, tema, seletor de carteira, Visão geral, Carteira, Instituições | Após 001d |
 | [001f](001f-base-telas-restantes.md) | Base das telas restantes, sem telas: decimal sem milhar, rótulos de movimentação, erros de operação, direção do ajuste | Após 001d; paralela com 001e |
-| [001g](001g-telas-ativo-movimentacoes.md) | Ativo, Movimentações + CSV | Após 001e e 001f; paralela com 001h e 001i |
-| [001h](001h-tela-conexoes.md) | Conexões + upload B3, sincronização, excluir demo | Após 001e e 001f; paralela com 001g e 001i |
-| [001i](001i-telas-lancamentos.md) | Lançamentos manuais | Após 001e e 001f; paralela com 001g e 001h |
-| Revisão final | O Claude Code confere a seção 13 inteira na `main` e marca cada critério com a evidência; deploy e README no Windows ficam a validar pelo usuário | Após 001g, 001h e 001i |
+| [001g](001g-telas-ativo-movimentacoes.md) | Ativo, Movimentações + CSV | Após 001e e 001f; paralela com 001h, 001i e 001j |
+| [001h](001h-tela-conexoes.md) | Conexões + upload B3, sincronização, excluir demo | Após 001e e 001f; paralela com 001g, 001i e 001j |
+| [001i](001i-telas-lancamentos.md) | Lançamentos manuais | Após 001e e 001f; paralela com 001g, 001h e 001j |
+| [001j](001j-readme.md) | README de acordo com o app | Após 001e; paralela com 001g, 001h e 001i |
+| Revisão final | O Claude Code confere a seção 13 inteira na `main` e marca cada critério com a evidência; deploy e README no Windows ficam a validar pelo usuário | Após 001g, 001h, 001i e 001j |
 
 Onde fica o quê (contrato entre subtarefas):
 - Funções de cálculo: src/lib/domain/ (001b). Nenhuma outra task recalcula patrimônio.

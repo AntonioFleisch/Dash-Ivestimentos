@@ -61,3 +61,7 @@ Formato: data — decisão — motivo.
 - 2026-12-22 — A 001f vira uma base sem telas (001f), que não depende da 001e, e três tasks de tela em paralelo: 001g (Ativo e Movimentações), 001h (Conexões) e 001i (Lançamentos) — em fila, cada tela esperaria a anterior sem precisar dela.
 - 2026-12-22 — Um arquivo de queries por área (src/lib/db/<área>-queries.ts) e componentes de uma tela só na pasta da rota; src/components e queries.ts guardam o que mais de uma tela usa — eram esses os arquivos que tasks paralelas disputavam.
 - 2026-12-22 — A revisão final da spec 001 (seção 13) é do Claude Code, com as três telas na main — nenhuma task paralela vê o conjunto pronto.
+- 2026-12-22 — Movimentação com aplicação usa a moeda da aplicação; a pessoa só escolhe a moeda no saldo em conta — quando o campo falta, o schema preenche BRL, e uma compra em dólar entraria em reais sem aviso.
+- 2026-12-22 — Nos lançamentos, "Saldo em conta" é uma escolha explícita, nunca o significado de um campo em branco — um aporte de RDB sem a aplicação entraria na conta e contaria em dobro no patrimônio depois do primeiro saldo.
+- 2026-12-22 — Envio de arquivo por `fetch` detecta sessão expirada com `redirect: "manual"` — ao seguir o redirect, o navegador reenvia o arquivo para /login, e a partir de cerca de 1,5 MB a tela trava ou mostra erro.
+- 2026-12-22 — O README é atualizado numa task própria (001j), em paralelo com as telas — só a 001a podia alterá-lo, e ele ainda descrevia o app vazio.
