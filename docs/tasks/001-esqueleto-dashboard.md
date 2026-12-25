@@ -224,7 +224,7 @@ Onde fica o quê (contrato entre subtarefas):
 Revisão final em 2026-12-23, no commit cae8d2b da main. Marcado = conferido.
 
 ### Funcionais
-- [ ] Deploy na Vercel; sem login, qualquer rota, action ou route handler é bloqueado. _(Pendente: deploy a confirmar pelo usuário; bloqueio sem login conferido.)_
+- [x] Deploy na Vercel; sem login, qualquer rota, action ou route handler é bloqueado.
 - [x] Seis telas navegáveis; Demo cobre as quatro instituições; Pessoal começa vazia e aceita lançamentos manuais (criar/editar/excluir), incluindo atualização de saldo de RDB.
 - [x] Filtros, agrupamentos, tema claro/escuro e exportação CSV funcionando; CSV abre corretamente no Excel pt-BR.
 - [x] Estados de conectores corretos; stubs registram nao_implementado e nunca aparecem como sucesso.

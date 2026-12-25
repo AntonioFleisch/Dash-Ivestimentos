@@ -70,3 +70,18 @@ Formato: data — decisão — motivo.
 - 2026-12-23 — As abas avisam umas às outras quando a carteira muda (BroadcastChannel) — o layout não é renderizado de novo ao navegar, e uma aba mostrava "Pessoal" com valores da Demo.
 - 2026-12-23 — Formulários ficam desabilitados até o React assumir a página — antes disso, um clique em Salvar não salva e põe os valores no endereço.
 - 2026-12-23 — A correção da revisão final vira três tasks em paralelo: 001k (dados), 001l (telas) e 001m (testes das telas) — os arquivos não se cruzam.
+
+## Spec 002 — dados reais (detalhes em docs/tasks/002-fontes-reais.md)
+- 2026-12-25 — Contas importadas da B3 não acompanham saldo em conta (escolha do usuário) — os extratos não informam depósitos nem saques, e as compras deixariam o saldo negativo e o patrimônio sempre parcial. Exceção à regra do saldo em conta de 2026-12-21. Consequência aceita: ao vender, o patrimônio cai até o dinheiro ser reinvestido.
+- 2026-12-25 — Preço de ações, FIIs, ETFs e BDRs: o do arquivo de Posição da B3, se ele trouxer, mais a cotação do dia pela brapi, no plano gratuito (escolha do usuário). Nunca o histórico da brapi — o fechamento pode vir ajustado por proventos, e preço ajustado × quantidade da época dá valor errado. O gráfico do passado usa as Posições de fim de mês importadas.
+- 2026-12-25 — Tesouro Direto: quantidade × preço oficial do dia; o saldo informado vale quando é mais recente que o preço ou quando falta preço ou quantidade (escolha do usuário). Substitui, só nessa classe, "renda fixa pelo saldo do snapshot mais recente".
+- 2026-12-25 — Entre fontes de preço, vale a data mais recente; no mesmo dia, a ordem é B3, brapi, Tesouro, Mercado Bitcoin e simulado — os dados da B3 são do fechamento, e a cotação da brapi é a do momento da consulta.
+- 2026-12-25 — Preços atualizados por um botão em Conexões, sem agendamento — uma rota chamada por agendador não teria sessão para verificar (regra 4 do AGENTS.md), e o plano gratuito da brapi tem 1.000 consultas por mês.
+- 2026-12-25 — Quando a brapi troca um ticker antigo pelo atual, o preço não é gravado, só avisado — a proporção entre os dois pode ser outra.
+- 2026-12-25 — O app não coleta cotações do site da B3 — a página proíbe a coleta automatizada, "para quaisquer finalidades".
+- 2026-12-25 — O conector devolve um lote com as chaves da origem, e um só módulo grava, tudo ou nada, na mesma transação que encerra a execução; linha não reconhecida vira aviso, guardado na execução — uma falha no meio não deixa a carteira pela metade, e nada some em silêncio.
+- 2026-12-25 — Repetir uma importação atualiza a posição e o preço da mesma data e completa o que está vazio no ativo, sem trocar dado existente nem movimentação — um arquivo pode trazer menos dados que outro.
+- 2026-12-25 — Lançamento inválido deixa sem valor só o saldo da própria conta — antes, o erro derrubava a carteira inteira.
+- 2026-12-25 — Preço unitário abaixo de 1 aparece com quatro algarismos significativos, e nunca com menos de duas casas — moeda de fração de centavo aparecia como "R$ 0,00".
+- 2026-12-25 — Divisão da 002: a 002a (banco e tipos) roda com a 001k, a 001l e a 001m; depois, 002b a 002f em paralelo, sem arquivo em comum — cada conector declara a própria capacidade e tem o próprio arquivo de testes, e o leitor de .xlsx entra na 002d, a única que muda package.json.
+- 2026-12-25 — A migration da 002a é aplicada na dev e na produção antes do merge — a Vercel publica a main na hora, e o Drizzle lê todas as colunas do schema.

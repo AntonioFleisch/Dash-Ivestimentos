@@ -6,6 +6,7 @@ Cobrir com testes os erros de tela que hoje passariam sem ninguém notar, antes 
 ## Contexto e decisões relevantes
 - Na revisão das tasks 001g, 001h e 001i, 14 erros colocados de propósito no código passaram pela suíte. O código da main está certo; faltam os testes.
 - Specs das telas: 001g, 001h e 001i.
+- Depois desta task, a 002d (B3) e a 002e (Mercado Bitcoin) mudam ao mesmo tempo os testes do próprio conector, que hoje estão juntos em tests/connectors/stubs.test.ts. A divisão desse arquivo é feita aqui.
 
 ## Guias a ler antes de começar
 - docs/agents/dominio.md
@@ -17,7 +18,8 @@ Cobrir com testes os erros de tela que hoje passariam sem ninguém notar, antes 
 - tests/app/connections-screens.test.ts (criar)
 - tests/app/entries-screens.test.ts (criar)
 - tests/app/upload-route.test.ts (alterar — só os testes de disco e de log)
-- tests/connectors/stubs.test.ts (alterar — só o teste de disco)
+- tests/connectors/stubs.test.ts (remover — dividido nos três abaixo)
+- tests/connectors/b3-import.test.ts, mercado-bitcoin.test.ts e sync-runs.test.ts (criar)
 
 Nenhum arquivo de src/ muda no PR.
 
@@ -48,6 +50,15 @@ Como testar sem navegador:
 - Envio (10): se não houver como disparar o `submit` sem dependência nova, conferir pelo código-fonte de conexoes/forms.tsx, como tests/lint faz com imports.
 - Disco (7): `vi.spyOn` no objeto `fs` não alcança o import nomeado. Chamar `syncBuiltinESMExports()` de `node:module` depois de criar e depois de restaurar os espiões, incluindo os de `fs.promises`.
 
+### Divisão de stubs.test.ts
+| Arquivo | Testes que recebe |
+| --- | --- |
+| b3-import.test.ts | capacidade e instituições da B3; recusa por extensão; limite pelos bytes reais; metadados e disco (erro 7) |
+| mercado-bitcoin.test.ts | `validateConfig`; capacidade igual com e sem credenciais; nenhuma consulta à rede |
+| sync-runs.test.ts | registry alinhado às FKs; capacidades de Demo e Manual; estados e falhas das execuções |
+
+Os testes só mudam de arquivo; o de disco é o único que muda de conteúdo. Em sync-runs.test.ts, simular todas as execuções com `vi.spyOn` no conector (`emptyResult()` na que hoje usa o stub), para o teste não depender do que o Mercado Bitcoin faz.
+
 ## Fora de escopo
 - Corrigir código de produção. Se um teste revelar defeito na main, pare e reporte.
 - Dependências novas (jsdom, Testing Library).
@@ -57,6 +68,7 @@ Como testar sem navegador:
 ## Critérios de aceite
 - [ ] Os 14 erros provocados fazem ao menos um teste falhar. O PR traz a tabela com o nome do teste de cada um.
 - [ ] Todos os testes passam no código sem alterações.
+- [ ] Toda verificação de stubs.test.ts está em um dos três arquivos novos. O PR diz onde ficou cada teste.
 - [ ] `git diff --stat origin/main` só lista arquivos de tests/.
 - [ ] Nenhum dado real; nomes e valores fictícios.
 - [ ] `pnpm lint; pnpm typecheck; pnpm test` passam.
@@ -65,5 +77,5 @@ Como testar sem navegador:
 - Os da tabela.
 
 ## Paralelismo
-Pode rodar em paralelo com: 001k e 001l / Sequencial após: 001g, 001h, 001i e 001j (já na main).
+Pode rodar em paralelo com: 001k, 001l e 002a / Sequencial após: 001g, 001h, 001i e 001j (já na main).
 Cada sessão trabalha na própria pasta (git worktree a partir de `origin/main`). Não precisa de `.env.local`, banco, migrations nem seed.
